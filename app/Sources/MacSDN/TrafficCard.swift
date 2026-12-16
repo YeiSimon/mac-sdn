@@ -84,6 +84,8 @@ struct TrafficCard: View {
                 HStack(spacing: 8) {
                     Text(f.connection.label).font(Theme.monoSmall).foregroundStyle(Theme.text).lineLimit(1).truncationMode(.middle)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .help("\(f.connection.label) → \(f.connection.metadata.destinationIP):\(f.connection.metadata.destinationPort) (\(f.connection.metadata.network))")
+                        .textSelection(.enabled)
                     if let d = f.connection.destination {
                         Text(d).font(Theme.monoSmall).foregroundStyle(Theme.secondary).lineLimit(1).frame(width: 84, alignment: .leading)
                     } else {
