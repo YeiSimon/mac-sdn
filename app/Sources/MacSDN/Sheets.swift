@@ -115,6 +115,11 @@ struct SettingsView: View {
                     .font(.system(size: 11)).foregroundStyle(Theme.tertiary)
             }
             VStack(alignment: .leading, spacing: 6) {
+                Eyebrow(text: "Menu bar")
+                Toggle("Show status text next to the dot (SDN, SDN 4/6, SDN off …)", isOn: $store.showMenuBarText)
+                    .toggleStyle(.checkbox).font(.system(size: 12))
+            }
+            VStack(alignment: .leading, spacing: 6) {
                 Eyebrow(text: "Poll interval")
                 HStack {
                     Slider(value: $store.pollInterval, in: 2...30, step: 1).frame(width: 220)

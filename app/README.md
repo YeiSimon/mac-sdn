@@ -117,6 +117,17 @@ matched. Actions (up, off, pin, add, ...) still run netsw commands as
 Per destination: green = serving on a healthy preferred outlet, amber = fallback (e.g. on `iphone` without a pin),
 red = no healthy outlet or DNS unavailable, gray = pending or not running.
 
+The menu-bar item shows the dot plus a short text, so you can tell at a glance whether mac-sdn is usable
+(turn the text off in Settings → Menu bar):
+
+| Menu bar | Meaning |
+| --- | --- |
+| `● SDN` (green) | TUN running, every destination healthy |
+| `● SDN 4/6` (amber) | Running, 4 of 6 destinations healthy; the rest are on a fallback or down |
+| `● SDN local` / `● SDN starting` (amber) | Local mode (Chrome not captured) or starting up |
+| `● SDN down` / `SDN error` / `SDN check` (red) | Every destination down, netsw status failing, or shutdown unverified |
+| `○ SDN off` | netsw is off |
+
 ## Operating
 
 | Action | What runs |

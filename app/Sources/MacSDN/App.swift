@@ -73,7 +73,10 @@ struct MacSDNApp: App {
             MenuBarView().environment(store).preferredColorScheme(scheme)
                 .task { store.start() }
         } label: {
-            Image(nsImage: statusDotImage(store.overall)).renderingMode(.original)
+            HStack(spacing: 3) {
+                Image(nsImage: statusDotImage(store.overall)).renderingMode(.original)
+                if store.showMenuBarText { Text(store.menuBarTitle) }
+            }
         }
         .menuBarExtraStyle(.window)
 

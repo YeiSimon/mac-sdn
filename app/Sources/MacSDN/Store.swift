@@ -44,6 +44,9 @@ final class Store {
     }
     var pollInterval: Double { didSet { UserDefaults.standard.set(pollInterval, forKey: "pollInterval") } }
     var appearance: String { didSet { UserDefaults.standard.set(appearance, forKey: "appearance") } }
+    var showMenuBarText: Bool = UserDefaults.standard.object(forKey: "showMenuBarText") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(showMenuBarText, forKey: "showMenuBarText") }
+    }
     /// Which netsw runs actions: the bundled Rust binary (default) or the checkout's Python ./netsw.
     var engine: Backend.Engine {
         didSet {
@@ -97,6 +100,21 @@ final class Store {
 
     var checkoutURL: URL { URL(fileURLWithPath: (checkoutPath as NSString).expandingTildeInPath) }
     var overall: Overall { Overall.from(status: status, error: statusError != nil) }
+
+    /// Short menu-bar text next to the dot: is mac-sdn usable right now?
+    var menuBarTitle: String {
+        let all = destinations.count
+        let good = destinations.filter { $0.condition == .healthy }.count
+        switch (overall, mode) {
+        case (.off, _): return "SDN off"
+        case (.red, .shutdownUnverified): return "SDN check"
+        case (.red, _): return statusError != nil ? "SDN error" : "SDN down"
+        case (_, .starting): return "SDN starting"
+        case (_, .local): return "SDN local"
+        case (.green, _): return "SDN"
+        default: return all > 0 ? "SDN \(good)/\(all)" : "SDN"
+        }
+    }
     var destinations: [DestinationStatus] { status?.destinations ?? [] }
     var mode: Mode? { status?.mode }
     var lastSwitches: [String: LogEvent] { Timeline.lastSwitch(events) }
