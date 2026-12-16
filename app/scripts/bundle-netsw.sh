@@ -1,13 +1,13 @@
 #!/bin/sh
 # Build the Rust netsw (../netsw-rs) and put it in the app bundle:  bundle-netsw.sh <Resources dir>
 #
-# Bundled: the netsw binary, plus tun.sh, rules.yaml and rules.dual.yaml from $NETSW_SRC (default: this
-# repository), which seed a standalone state root when no checkout exists. Never copied: rules.local.yaml,
+# Bundled: the netsw binary, plus tun.sh, rules.yaml and rules.dual.yaml from $NETSW_SRC (default: ../netsw-py
+# in this repository), which seed a standalone state root when no checkout exists. Never copied: rules.local.yaml,
 # generated/, secrets/. The bundle lives in the gitignored dist/ only.
 set -eu
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$1/netsw-rs"
-SRC="${NETSW_SRC:-$HERE/..}"
+SRC="${NETSW_SRC:-$HERE/../netsw-py}"
 
 (cd "$HERE/../netsw-rs" && cargo build --release --quiet)
 rm -rf "$DEST"
