@@ -44,6 +44,13 @@ final class Store {
     }
     var pollInterval: Double { didSet { UserDefaults.standard.set(pollInterval, forKey: "pollInterval") } }
     var appearance: String { didSet { UserDefaults.standard.set(appearance, forKey: "appearance") } }
+    /// Wireless iPhone proxy URL (http://IP:PORT or socks5://IP:PORT); empty = iPhone over USB.
+    var iphoneProxy: String = UserDefaults.standard.string(forKey: "iphoneProxy") ?? "" {
+        didSet {
+            UserDefaults.standard.set(iphoneProxy.trimmingCharacters(in: .whitespaces), forKey: "iphoneProxy")
+            client = NetswClient(runner: backend.runner)
+        }
+    }
     var showMenuBarText: Bool = UserDefaults.standard.object(forKey: "showMenuBarText") as? Bool ?? true {
         didSet { UserDefaults.standard.set(showMenuBarText, forKey: "showMenuBarText") }
     }

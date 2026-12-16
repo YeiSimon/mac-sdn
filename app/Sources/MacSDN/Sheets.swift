@@ -114,6 +114,7 @@ struct SettingsView: View {
                 Text("Both engines read and write the same rules and generated/ state. Switch only while netsw is off, so the engine that started the controller is the one that stops it. The Rust engine's up/local/off/pin are not yet tested on a live network.")
                     .font(.system(size: 11)).foregroundStyle(Theme.tertiary)
             }
+            IphoneProxySetting()
             VStack(alignment: .leading, spacing: 6) {
                 Eyebrow(text: "Menu bar")
                 Toggle("Show status text next to the dot (SDN, SDN 4/6, SDN off …)", isOn: $store.showMenuBarText)
@@ -151,5 +152,49 @@ struct SettingsView: View {
         panel.canChooseFiles = false
         panel.directoryURL = URL(fileURLWithPath: path)
         if panel.runModal() == .OK, let url = panel.url { path = url.path }
+    }
+}
+
+/// Settings → iPhone connection: USB (default) or a wireless proxy app on the iPhone.
+private struct IphoneProxySetting: View {
+    @Environment(Store.self) private var store
+    @State private var text = ""
+    @State private var reachable: Bool?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Eyebrow(text: "iPhone connection")
+            HStack(spacing: 8) {
+                TextField("Empty = USB.  Wireless: http://192.168.x.x:8080", text: $text)
+                    .textFieldStyle(.plain).font(Theme.mono).padding(.horizontal, 10).frame(width: 340, height: 30)
+                    .background(Theme.surface)
+                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.borderStrong, lineWidth: 1))
+                Button("Apply") { store.iphoneProxy = text; Task { await test() } }
+                    .buttonStyle(.vercelPrimary).disabled(text == store.iphoneProxy || !valid)
+                Button("Test") { Task { await test() } }.buttonStyle(.vercel).disabled(text.isEmpty || !valid)
+                if let r = reachable {
+                    Dot(color: r ? Theme.green : Theme.red, size: 6)
+                    Text(r ? "reachable" : "not reachable").font(.system(size: 11)).foregroundStyle(Theme.secondary)
+                }
+            }
+            Text("Leave empty when the iPhone is plugged in over USB. With a proxy app on the iPhone (same Wi-Fi), enter its URL; Up, Local and Test links then use it (NETSW_IPHONE_PROXY).")
+                .font(.system(size: 11)).foregroundStyle(Theme.tertiary).fixedSize(horizontal: false, vertical: true)
+        }
+        .onAppear { text = store.iphoneProxy }
+    }
+
+    private var valid: Bool {
+        text.isEmpty || URLComponents(string: text.trimmingCharacters(in: .whitespaces)).map {
+            ["http", "socks5"].contains($0.scheme ?? "") && $0.host != nil && $0.port != nil } == true
+    }
+
+    /// TCP connect only; sends nothing through the proxy.
+    private func test() async {
+        guard let c = URLComponents(string: text.trimmingCharacters(in: .whitespaces)), let host = c.host, let port = c.port else {
+            reachable = nil; return
+        }
+        let r = await ShellRunner(checkout: URL(fileURLWithPath: "/"), executable: "/usr/bin/nc")
+            .run(["-z", "-G", "3", host, String(port)], timeout: 6)
+        reachable = r.ok
     }
 }

@@ -28,7 +28,18 @@ struct Backend: Equatable {
     let info: [String: String]
     let note: String?
 
-    var environment: [String: String] { engine == .rust ? ["NETSW_ROOT": root.path] : [:] }
+    var environment: [String: String] {
+        var env = engine == .rust ? ["NETSW_ROOT": root.path] : [:]
+        // Wireless iPhone: both netsw versions read NETSW_IPHONE_PROXY as the --iphone-proxy default.
+        if let proxy = Self.iphoneProxy { env["NETSW_IPHONE_PROXY"] = proxy }
+        return env
+    }
+
+    /// Settings → iPhone connection. nil means USB.
+    static var iphoneProxy: String? {
+        let p = (UserDefaults.standard.string(forKey: "iphoneProxy") ?? "").trimmingCharacters(in: .whitespaces)
+        return p.isEmpty ? nil : p
+    }
     var runner: ShellRunner { ShellRunner(checkout: root, executable: executable, environment: environment) }
     /// Rules editing always uses the bundled Rust netsw (`rules`, `edit`, `intranet` exist only there). It writes
     /// the same rules.local.yaml the Python netsw reads, so it works with either engine.
