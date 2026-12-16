@@ -1,0 +1,25 @@
+{
+ "": {
+  "stdout": "tokens: would keep direct\ngithub: would keep direct\ngames: would keep direct\nh100: would keep direct\nexample: would keep direct\nexample-root: would keep direct\n"
+ },
+ "tokens:direct": {
+  "stdout": "tokens: would switch direct -> warp\ngithub: would keep direct\ngames: would keep direct\nh100: would keep direct\nexample: would keep direct\nexample-root: would keep direct\n"
+ },
+ "github:direct github:warp": {
+  "stdout": "tokens: would keep direct\ngithub: would switch direct -> ap01\ngames: would keep direct\nh100: would keep direct\nexample: would keep direct\nexample-root: would keep direct\n"
+ },
+ "github:direct github:warp github:ap01": {
+  "stdout": "tokens: would keep direct\ngithub: would switch direct -> iphone\ngames: would keep direct\nh100: would keep direct\nexample: would keep direct\nexample-root: would keep direct\n"
+ },
+ "example:direct example:warp example:ap01": {
+  "stdout": "tokens: would keep direct\ngithub: would keep direct\ngames: would keep direct\nh100: would keep direct\nexample: would keep direct (all failed)\nexample-root: would keep direct\n"
+ },
+ "nope:direct": {
+  "stdout": "",
+  "error": "ValueError"
+ },
+ "github:fake": {
+  "stdout": "",
+  "error": "ValueError"
+ }
+}

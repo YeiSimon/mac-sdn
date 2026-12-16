@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""Operator interface. Never echo raw errors that may contain credentials."""
+import argparse
+import os
+import sys
+
+import controller as ctl
+from policy import load, simulate
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--dry-run", action="store_true", help="simulate from direct, offline")
+    parser.add_argument("--fail", action="append", default=[], metavar="DEST:OUTLET")
+    sub = parser.add_subparsers(dest="action")
+    up = sub.add_parser("up", help="start Wi-Fi + iPhone TUN in this terminal")
+    up.add_argument("--check", action="store_true", help="only check routes and config")
+    sub.add_parser("local", help="run sing-box locally without system routing")
+    sub.add_parser("check", help="test the current local HTTPS route").add_argument("dest")
+    sub.add_parser("test-links", help="check direct and iPhone via Cloudflare without TUN")
+    for action in ("status", "log", "off"):
+        sub.add_parser(action)
+    for action in ("pin", "unpin"):
+        cmd = sub.add_parser(action)
+        cmd.add_argument("dest")
+        if action == "pin":
+            cmd.add_argument("outlet")
+    for action in ("generate", "run"):
+        cmd = sub.add_parser(action)
+        cmd.add_argument("--warp-proxy-port", type=int, metavar="PORT",
+                         help="use the WARP app's SOCKS5 listener on 127.0.0.1")
+        if action == "run":
+            cmd.add_argument("launcher", nargs=argparse.REMAINDER)
+    args = parser.parse_args()
+    if args.dry_run and not args.action:
+        return simulate(load()[0], args.fail)
+    if args.dry_run or args.fail or not args.action:
+        parser.error("use --dry-run [--fail DEST:OUTLET] or one subcommand")
+    if args.action == "test-links":
+        try:
+            sys.exit(0 if ctl.test_links() else 1)
+        except Exception as exc:
+            sys.exit(f"test-links: {type(exc).__name__}. Check iPhone USB, Wi-Fi, "
+                     "sing-box, free ports 19081/19090 and Cloudflare connectivity.")
+    state = ctl.STATE
+    os.umask(0o077)
+    state.mkdir(mode=0o700, exist_ok=True)
+    if state.is_symlink() or state.stat().st_mode & 0o077 or state.stat().st_uid != os.getuid():
+        sys.exit("generated/ must be a private directory owned by you (0700)")
+    if args.action == "local":
+        from startup import local
+        return local()
+    if args.action == "check":
+        import json
+        from health import check_application, selector
+        if ctl.mode() != "local":
+            sys.exit("check requires local mode")
+        target = load()[0][args.dest]
+        token = json.loads((state / "live.json").read_text())["experimental"]["clash_api"]["secret"]
+        outlet = selector(token, args.dest)
+        status = check_application(target, token)
+        print(f"{target.host} via {outlet}: HTTPS {status}")
+        return
+    if args.action == "up":
+        from startup import up
+        return up(args.check)
+    if args.action == "off":
+        return ctl.off()
+    if args.action == "log":
+        path = state / "switch.log"
+        if path.exists():
+            print(path.read_text(), end="")
+    elif args.action == "status":
+        active = ctl.running()
+        print(f"running ({ctl.mode() or 'starting'})" if active else "shutdown unverified" if (state / "unclean").exists() else "off")
+        path = state / "status.json"
+        if active and path.exists():
+            print(path.read_text())
+        print("saved pins", ctl.pins())
+    elif args.action in ("pin", "unpin"):
+        ctl.pin(args.dest, getattr(args, "outlet", None))
+    elif args.action == "generate":
+        ctl.write(state / "config.json", ctl.build(args.warp_proxy_port)[1])
+        print("wrote generated/config.json (sensitive)")
+    elif args.action == "run":
+        cmd = args.launcher
+        ctl.run(cmd[1:] if cmd[:1] == ["--"] else cmd, args.warp_proxy_port)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except BlockingIOError:
+        sys.exit("netsw is already running or busy")
+    except Exception as exc:
+        sys.exit(f"netsw: {type(exc).__name__}. Check rules, IDs, intranet review, "
+                 "wildcard probe, profile permissions and launcher. Run netsw status before retrying.")

@@ -1,0 +1,29 @@
+[package]
+name = "netsw"
+version = "0.1.0"
+edition = "2021"
+description = "Rust port of the mac-sdn netsw controller (same CLI, rules and generated/ state files)"
+publish = false
+
+[[bin]]
+name = "netsw"
+path = "src/main.rs"
+
+[dependencies]
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+clap = { version = "4", features = ["derive", "env"] }
+getrandom = "0.3"
+libc = "0.2"
+native-tls = "0.2"
+regex = { version = "1", default-features = false, features = ["std", "unicode-case", "unicode-perl"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+serde_yaml = "0.9"
+signal-hook = "0.3"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

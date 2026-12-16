@@ -1,0 +1,1345 @@
+{
+ "example": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: github.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "targets": [
+    [
+     "tokens",
+     "token.example.net",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "github",
+     "github.com",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01",
+      "iphone"
+     ],
+     null,
+     null
+    ],
+    [
+     "games",
+     "api.example.org",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "h100",
+     "93.184.215.14",
+     30022,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     "93.184.215.14/32",
+     null
+    ],
+    [
+     "example",
+     null,
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     "www.*.example.com"
+    ],
+    [
+     "example-root",
+     "example.com",
+     443,
+     [
+      "direct"
+     ],
+     null,
+     null
+    ]
+   ],
+   "suffixes": [
+    "local",
+    "lan",
+    "internal",
+    "localhost",
+    "home.arpa",
+    "nas1",
+    "nas2",
+    "gpu-box",
+    "mini"
+   ],
+   "reviewed": false
+  }
+ },
+ "dual": {
+  "source": "# Wi-Fi is the macOS default. Only these TCP destinations can use USB.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  github: {host: github.com, port: 443, outlets: [direct, iphone]}\n  tokens: {host: token.example.net, port: 443, outlets: [direct, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, iphone]}\n  trace: {host: www.cloudflare.com, port: 443, outlets: [direct, iphone]}\n",
+  "result": {
+   "targets": [
+    [
+     "github",
+     "github.com",
+     443,
+     [
+      "direct",
+      "iphone"
+     ],
+     null,
+     null
+    ],
+    [
+     "tokens",
+     "token.example.net",
+     443,
+     [
+      "direct",
+      "iphone"
+     ],
+     null,
+     null
+    ],
+    [
+     "games",
+     "api.example.org",
+     443,
+     [
+      "direct",
+      "iphone"
+     ],
+     null,
+     null
+    ],
+    [
+     "trace",
+     "www.cloudflare.com",
+     443,
+     [
+      "direct",
+      "iphone"
+     ],
+     null,
+     null
+    ]
+   ],
+   "suffixes": [
+    "local",
+    "lan",
+    "internal",
+    "localhost",
+    "home.arpa",
+    "nas1",
+    "nas2",
+    "gpu-box",
+    "mini"
+   ],
+   "reviewed": false
+  }
+ },
+ "host0:10.1.2.3": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: 10.1.2.3, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "host1:172.31.1.2": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: 172.31.1.2, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "host2:192.168.1.1": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: 192.168.1.1, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "host3:100.80.0.1": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: 100.80.0.1, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "host4:fd00::1": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: fd00::1, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "host5:foo.local": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: foo.local, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "host6:x.LAN.": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: x.LAN., port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "host7:a.internal": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: a.internal, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "host8:mini": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: mini, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "host9:nas1.example.com": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: nas1.example.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "host10:nas2": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: nas2, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "host11:gpu-box": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: gpu-box, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "host12:127.1": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: 127.1, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "host13:GitHub.COM.": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: GitHub.COM., port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "targets": [
+    [
+     "tokens",
+     "token.example.net",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "github",
+     "github.com",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01",
+      "iphone"
+     ],
+     null,
+     null
+    ],
+    [
+     "games",
+     "api.example.org",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "h100",
+     "93.184.215.14",
+     30022,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     "93.184.215.14/32",
+     null
+    ],
+    [
+     "example",
+     null,
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     "www.*.example.com"
+    ],
+    [
+     "example-root",
+     "example.com",
+     443,
+     [
+      "direct"
+     ],
+     null,
+     null
+    ]
+   ],
+   "suffixes": [
+    "local",
+    "lan",
+    "internal",
+    "localhost",
+    "home.arpa",
+    "nas1",
+    "nas2",
+    "gpu-box",
+    "mini"
+   ],
+   "reviewed": false
+  }
+ },
+ "host14:8.8.8.8": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: 8.8.8.8, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "targets": [
+    [
+     "tokens",
+     "token.example.net",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "github",
+     "8.8.8.8",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01",
+      "iphone"
+     ],
+     "8.8.8.8/32",
+     null
+    ],
+    [
+     "games",
+     "api.example.org",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "h100",
+     "93.184.215.14",
+     30022,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     "93.184.215.14/32",
+     null
+    ],
+    [
+     "example",
+     null,
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     "www.*.example.com"
+    ],
+    [
+     "example-root",
+     "example.com",
+     443,
+     [
+      "direct"
+     ],
+     null,
+     null
+    ]
+   ],
+   "suffixes": [
+    "local",
+    "lan",
+    "internal",
+    "localhost",
+    "home.arpa",
+    "nas1",
+    "nas2",
+    "gpu-box",
+    "mini"
+   ],
+   "reviewed": false
+  }
+ },
+ "host15:2606:4700::1111": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: 2606:4700::1111, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "targets": [
+    [
+     "tokens",
+     "token.example.net",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "github",
+     "2606:4700::1111",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01",
+      "iphone"
+     ],
+     "2606:4700::1111/128",
+     null
+    ],
+    [
+     "games",
+     "api.example.org",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "h100",
+     "93.184.215.14",
+     30022,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     "93.184.215.14/32",
+     null
+    ],
+    [
+     "example",
+     null,
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     "www.*.example.com"
+    ],
+    [
+     "example-root",
+     "example.com",
+     443,
+     [
+      "direct"
+     ],
+     null,
+     null
+    ]
+   ],
+   "suffixes": [
+    "local",
+    "lan",
+    "internal",
+    "localhost",
+    "home.arpa",
+    "nas1",
+    "nas2",
+    "gpu-box",
+    "mini"
+   ],
+   "reviewed": false
+  }
+ },
+ "host16:bad_host.com": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: bad_host.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "host17:-x.com": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: -x.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "host18:a..b": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: a..b, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "host19:com": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "host20:x.123": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: x.123, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "intranet-list": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: [github.com]\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: github.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "intranet-corp": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: [corp.example, Internal.Example.ORG.]\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: github.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "targets": [
+    [
+     "tokens",
+     "token.example.net",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "github",
+     "github.com",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01",
+      "iphone"
+     ],
+     null,
+     null
+    ],
+    [
+     "games",
+     "api.example.org",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "h100",
+     "93.184.215.14",
+     30022,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     "93.184.215.14/32",
+     null
+    ],
+    [
+     "example",
+     null,
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     "www.*.example.com"
+    ],
+    [
+     "example-root",
+     "example.com",
+     443,
+     [
+      "direct"
+     ],
+     null,
+     null
+    ]
+   ],
+   "suffixes": [
+    "local",
+    "lan",
+    "internal",
+    "localhost",
+    "home.arpa",
+    "nas1",
+    "nas2",
+    "gpu-box",
+    "mini",
+    "corp.example",
+    "internal.example.org"
+   ],
+   "reviewed": false
+  }
+ },
+ "fake-outlet": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, fake, ap01]}\n  github: {host: github.com, port: 443, outlets: [direct, fake, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, fake, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, fake, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, fake, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "dup-outlet": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, direct, ap01]}\n  github: {host: github.com, port: 443, outlets: [direct, direct, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, direct, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, direct, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, direct, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "dup-key": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: github.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\nintranet: []\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "port-range": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 65536, outlets: [direct, warp, ap01]}\n  github: {host: github.com, port: 65536, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 65536, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 65536\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 65536, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "port-bool": {
+  "source": "# Wi-Fi is the macOS default. Only these TCP destinations can use USB.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  github: {host: github.com, port: true, outlets: [direct, iphone]}\n  tokens: {host: token.example.net, port: 443, outlets: [direct, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, iphone]}\n  trace: {host: www.cloudflare.com, port: 443, outlets: [direct, iphone]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "port-str": {
+  "source": "# Wi-Fi is the macOS default. Only these TCP destinations can use USB.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  github: {host: github.com, port: '443', outlets: [direct, iphone]}\n  tokens: {host: token.example.net, port: 443, outlets: [direct, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, iphone]}\n  trace: {host: www.cloudflare.com, port: 443, outlets: [direct, iphone]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "reviewed-str": {
+  "source": "# Wi-Fi is the macOS default. Only these TCP destinations can use USB.\nintranet: []\nintranet_reviewed: 'yes'\ndestinations:\n  github: {host: github.com, port: 443, outlets: [direct, iphone]}\n  tokens: {host: token.example.net, port: 443, outlets: [direct, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, iphone]}\n  trace: {host: www.cloudflare.com, port: 443, outlets: [direct, iphone]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "reviewed-true": {
+  "source": "# Wi-Fi is the macOS default. Only these TCP destinations can use USB.\nintranet: []\nintranet_reviewed: true\ndestinations:\n  github: {host: github.com, port: 443, outlets: [direct, iphone]}\n  tokens: {host: token.example.net, port: 443, outlets: [direct, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, iphone]}\n  trace: {host: www.cloudflare.com, port: 443, outlets: [direct, iphone]}\n",
+  "result": {
+   "targets": [
+    [
+     "github",
+     "github.com",
+     443,
+     [
+      "direct",
+      "iphone"
+     ],
+     null,
+     null
+    ],
+    [
+     "tokens",
+     "token.example.net",
+     443,
+     [
+      "direct",
+      "iphone"
+     ],
+     null,
+     null
+    ],
+    [
+     "games",
+     "api.example.org",
+     443,
+     [
+      "direct",
+      "iphone"
+     ],
+     null,
+     null
+    ],
+    [
+     "trace",
+     "www.cloudflare.com",
+     443,
+     [
+      "direct",
+      "iphone"
+     ],
+     null,
+     null
+    ]
+   ],
+   "suffixes": [
+    "local",
+    "lan",
+    "internal",
+    "localhost",
+    "home.arpa",
+    "nas1",
+    "nas2",
+    "gpu-box",
+    "mini"
+   ],
+   "reviewed": true
+  }
+ },
+ "extra-field": {
+  "source": "# Wi-Fi is the macOS default. Only these TCP destinations can use USB.\nintranet: []\nextra: 1\nintranet_reviewed: false\ndestinations:\n  github: {host: github.com, port: 443, outlets: [direct, iphone]}\n  tokens: {host: token.example.net, port: 443, outlets: [direct, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, iphone]}\n  trace: {host: www.cloudflare.com, port: 443, outlets: [direct, iphone]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "extra-dest-field": {
+  "source": "# Wi-Fi is the macOS default. Only these TCP destinations can use USB.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  github: {host: github.com, port: 443, color: red, outlets: [direct, iphone]}\n  tokens: {host: token.example.net, port: 443, outlets: [direct, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, iphone]}\n  trace: {host: www.cloudflare.com, port: 443, outlets: [direct, iphone]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "bad-id": {
+  "source": "# Wi-Fi is the macOS default. Only these TCP destinations can use USB.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  GitHub: {host: github.com, port: 443, outlets: [direct, iphone]}\n  tokens: {host: token.example.net, port: 443, outlets: [direct, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, iphone]}\n  trace: {host: www.cloudflare.com, port: 443, outlets: [direct, iphone]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "id-outlet": {
+  "source": "# Wi-Fi is the macOS default. Only these TCP destinations can use USB.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  direct: {host: github.com, port: 443, outlets: [direct, iphone]}\n  tokens: {host: token.example.net, port: 443, outlets: [direct, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, iphone]}\n  trace: {host: www.cloudflare.com, port: 443, outlets: [direct, iphone]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "no-direct": {
+  "source": "# Wi-Fi is the macOS default. Only these TCP destinations can use USB.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  github: {host: github.com, port: 443, outlets: [iphone]}\n  tokens: {host: token.example.net, port: 443, outlets: [direct, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, iphone]}\n  trace: {host: www.cloudflare.com, port: 443, outlets: [direct, iphone]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "phone-first": {
+  "source": "# Wi-Fi is the macOS default. Only these TCP destinations can use USB.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  github: {host: github.com, port: 443, outlets: [iphone, direct]}\n  tokens: {host: token.example.net, port: 443, outlets: [direct, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, iphone]}\n  trace: {host: www.cloudflare.com, port: 443, outlets: [direct, iphone]}\n",
+  "result": {
+   "targets": [
+    [
+     "github",
+     "github.com",
+     443,
+     [
+      "iphone",
+      "direct"
+     ],
+     null,
+     null
+    ],
+    [
+     "tokens",
+     "token.example.net",
+     443,
+     [
+      "direct",
+      "iphone"
+     ],
+     null,
+     null
+    ],
+    [
+     "games",
+     "api.example.org",
+     443,
+     [
+      "direct",
+      "iphone"
+     ],
+     null,
+     null
+    ],
+    [
+     "trace",
+     "www.cloudflare.com",
+     443,
+     [
+      "direct",
+      "iphone"
+     ],
+     null,
+     null
+    ]
+   ],
+   "suffixes": [
+    "local",
+    "lan",
+    "internal",
+    "localhost",
+    "home.arpa",
+    "nas1",
+    "nas2",
+    "gpu-box",
+    "mini"
+   ],
+   "reviewed": false
+  }
+ },
+ "empty": {
+  "source": "intranet: []\nintranet_reviewed: true\ndestinations: {}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "overlap": {
+  "source": "# Wi-Fi is the macOS default. Only these TCP destinations can use USB.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  github: {host: github.com, port: 443, outlets: [direct, iphone]}\n  tokens: {host: github.com, port: 443, outlets: [direct, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, iphone]}\n  trace: {host: www.cloudflare.com, port: 443, outlets: [direct, iphone]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "wild-probe": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: github.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: www.demo.example.com  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "targets": [
+    [
+     "tokens",
+     "token.example.net",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "github",
+     "github.com",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01",
+      "iphone"
+     ],
+     null,
+     null
+    ],
+    [
+     "games",
+     "api.example.org",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "h100",
+     "93.184.215.14",
+     30022,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     "93.184.215.14/32",
+     null
+    ],
+    [
+     "example",
+     "www.demo.example.com",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     "www.*.example.com"
+    ],
+    [
+     "example-root",
+     "example.com",
+     443,
+     [
+      "direct"
+     ],
+     null,
+     null
+    ]
+   ],
+   "suffixes": [
+    "local",
+    "lan",
+    "internal",
+    "localhost",
+    "home.arpa",
+    "nas1",
+    "nas2",
+    "gpu-box",
+    "mini"
+   ],
+   "reviewed": false
+  }
+ },
+ "wild-leading": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: github.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"*.example.com\"\n    probe: app.example.com  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "targets": [
+    [
+     "tokens",
+     "token.example.net",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "github",
+     "github.com",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01",
+      "iphone"
+     ],
+     null,
+     null
+    ],
+    [
+     "games",
+     "api.example.org",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "h100",
+     "93.184.215.14",
+     30022,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     "93.184.215.14/32",
+     null
+    ],
+    [
+     "example",
+     "app.example.com",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     "*.example.com"
+    ],
+    [
+     "example-root",
+     "example.com",
+     443,
+     [
+      "direct"
+     ],
+     null,
+     null
+    ]
+   ],
+   "suffixes": [
+    "local",
+    "lan",
+    "internal",
+    "localhost",
+    "home.arpa",
+    "nas1",
+    "nas2",
+    "gpu-box",
+    "mini"
+   ],
+   "reviewed": false
+  }
+ },
+ "wild-leading-noprobe": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: github.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"*.example.com\"\n      # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "targets": [
+    [
+     "tokens",
+     "token.example.net",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "github",
+     "github.com",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01",
+      "iphone"
+     ],
+     null,
+     null
+    ],
+    [
+     "games",
+     "api.example.org",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "h100",
+     "93.184.215.14",
+     30022,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     "93.184.215.14/32",
+     null
+    ],
+    [
+     "example",
+     "www.example.com",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     "*.example.com"
+    ],
+    [
+     "example-root",
+     "example.com",
+     443,
+     [
+      "direct"
+     ],
+     null,
+     null
+    ]
+   ],
+   "suffixes": [
+    "local",
+    "lan",
+    "internal",
+    "localhost",
+    "home.arpa",
+    "nas1",
+    "nas2",
+    "gpu-box",
+    "mini"
+   ],
+   "reviewed": false
+  }
+ },
+ "wild-null": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: github.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "targets": [
+    [
+     "tokens",
+     "token.example.net",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "github",
+     "github.com",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01",
+      "iphone"
+     ],
+     null,
+     null
+    ],
+    [
+     "games",
+     "api.example.org",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "h100",
+     "93.184.215.14",
+     30022,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     "93.184.215.14/32",
+     null
+    ],
+    [
+     "example",
+     null,
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     "www.*.example.com"
+    ],
+    [
+     "example-root",
+     "example.com",
+     443,
+     [
+      "direct"
+     ],
+     null,
+     null
+    ]
+   ],
+   "suffixes": [
+    "local",
+    "lan",
+    "internal",
+    "localhost",
+    "home.arpa",
+    "nas1",
+    "nas2",
+    "gpu-box",
+    "mini"
+   ],
+   "reviewed": false
+  }
+ },
+ "wild-intranet": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: [demo.example.com]\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: github.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: www.demo.example.com  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "wild-deep": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: github.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: www.a.b.example.com  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "wild-other": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: www.other.example.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: www.demo.example.com  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "wild-two": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: github.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.*.example.com\"\n    probe: www.demo.example.com  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "wild-protected": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: github.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.corp.internal\"\n    probe: www.demo.corp.internal  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: corp.internal, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "probe-nowild": {
+  "source": "# Wi-Fi is the macOS default. Only these TCP destinations can use USB.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  github: {host: github.com, port: 443, probe: x.github.com, outlets: [direct, iphone]}\n  tokens: {host: token.example.net, port: 443, outlets: [direct, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, iphone]}\n  trace: {host: www.cloudflare.com, port: 443, outlets: [direct, iphone]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "cidr": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: github.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, cidr: 93.184.215.0/24, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "targets": [
+    [
+     "tokens",
+     "token.example.net",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "github",
+     "github.com",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01",
+      "iphone"
+     ],
+     null,
+     null
+    ],
+    [
+     "games",
+     "api.example.org",
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     null
+    ],
+    [
+     "h100",
+     "93.184.215.14",
+     30022,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     "93.184.215.0/24",
+     null
+    ],
+    [
+     "example",
+     null,
+     443,
+     [
+      "direct",
+      "warp",
+      "ap01"
+     ],
+     null,
+     "www.*.example.com"
+    ],
+    [
+     "example-root",
+     "example.com",
+     443,
+     [
+      "direct"
+     ],
+     null,
+     null
+    ]
+   ],
+   "suffixes": [
+    "local",
+    "lan",
+    "internal",
+    "localhost",
+    "home.arpa",
+    "nas1",
+    "nas2",
+    "gpu-box",
+    "mini"
+   ],
+   "reviewed": false
+  }
+ },
+ "cidr-all": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: github.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, cidr: 0.0.0.0/0, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "cidr-outside": {
+  "source": "# Add the company's private DNS suffixes before live use.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}\n  github: {host: github.com, port: 443, outlets: [direct, warp, ap01, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}\n  h100: {host: 93.184.215.14, cidr: 8.8.8.0/24, port: 30022, outlets: [direct, warp, ap01]}\n  example:\n    host: \"www.*.example.com\"\n    probe: null  # Set a real matching hostname in rules.local.yaml before live use.\n    port: 443\n    outlets: [direct, warp, ap01]\n  # Keep the apex direct pending review of the network's TLS certificate.\n  example-root: {host: example.com, port: 443, outlets: [direct]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ },
+ "cidr-on-name": {
+  "source": "# Wi-Fi is the macOS default. Only these TCP destinations can use USB.\nintranet: []\nintranet_reviewed: false\ndestinations:\n  github: {host: github.com, port: 443, cidr: 1.2.3.0/24, outlets: [direct, iphone]}\n  tokens: {host: token.example.net, port: 443, outlets: [direct, iphone]}\n  games: {host: api.example.org, port: 443, outlets: [direct, iphone]}\n  trace: {host: www.cloudflare.com, port: 443, outlets: [direct, iphone]}\n",
+  "result": {
+   "error": "ValueError"
+  }
+ }
+}

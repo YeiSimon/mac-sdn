@@ -1,0 +1,62 @@
+2026-12-15T14:14:04+08:00 TUN check direct HTTPS 200 (0.07s)
+2026-12-15T14:14:04+08:00 TUN check iphone HTTPS 200 (0.23s)
+2026-12-15T14:14:04+08:00 TUN check direct HTTPS 200 (0.04s)
+2026-12-15T14:14:04+08:00 TUN verified: direct -> iphone -> direct
+2026-12-15T14:14:04+08:00 started (tun)
+2026-12-15T14:24:17+08:00 controller stopped
+2026-12-15T14:24:25+08:00 TUN check direct HTTPS 200 (0.05s)
+2026-12-15T14:24:25+08:00 TUN check iphone HTTPS 200 (0.09s)
+2026-12-15T14:24:25+08:00 TUN check direct HTTPS 200 (0.14s)
+2026-12-15T14:24:25+08:00 TUN verified: direct -> iphone -> direct
+2026-12-15T14:24:25+08:00 started (tun)
+2026-12-15T14:24:26+08:00 example direct -> iphone (health)
+2026-12-15T14:24:26+08:00 example-www direct -> iphone (health)
+2026-12-15T14:26:37+08:00 controller stopped
+2026-12-15T14:26:39+08:00 TUN check direct HTTPS 200 (0.06s)
+2026-12-15T14:26:39+08:00 TUN check iphone HTTPS 200 (0.20s)
+2026-12-15T14:26:39+08:00 TUN check direct HTTPS 200 (0.05s)
+2026-12-15T14:26:39+08:00 TUN verified: direct -> iphone -> direct
+2026-12-15T14:26:39+08:00 started (tun)
+2026-12-15T14:26:40+08:00 example direct -> iphone (health)
+2026-12-15T14:26:40+08:00 example-www direct -> iphone (health)
+2026-12-15T14:29:11+08:00 example iphone -> direct (all failed)
+2026-12-15T14:29:11+08:00 example-www iphone -> direct (all failed)
+2026-12-15T14:33:43+08:00 example direct -> iphone (health)
+2026-12-15T14:33:43+08:00 example-www direct -> iphone (health)
+2026-12-15T14:34:13+08:00 example iphone -> direct (all failed)
+2026-12-15T14:34:13+08:00 example-www iphone -> direct (all failed)
+2026-12-15T14:36:41+08:00 controller stopped
+2026-12-15T14:36:46+08:00 TUN check direct HTTPS 200 (0.04s)
+2026-12-15T14:36:46+08:00 TUN check iphone HTTPS 200 (0.14s)
+2026-12-15T14:36:46+08:00 TUN check direct HTTPS 200 (0.04s)
+2026-12-15T14:36:46+08:00 TUN verified: direct -> iphone -> direct
+2026-12-15T14:36:46+08:00 started (tun)
+2026-12-15T14:36:46+08:00 example direct -> iphone (health)
+2026-12-15T14:36:46+08:00 example-www direct -> iphone (health)
+2026-12-15T14:43:17+08:00 controller stopped
+2026-12-15T14:43:23+08:00 TUN check direct HTTPS 200 (0.05s)
+2026-12-15T14:43:23+08:00 TUN check iphone HTTPS 200 (0.25s)
+2026-12-15T14:43:23+08:00 TUN check direct HTTPS 200 (0.05s)
+2026-12-15T14:43:23+08:00 TUN verified: direct -> iphone -> direct
+2026-12-15T14:43:23+08:00 started (tun)
+2026-12-15T14:43:24+08:00 example direct -> iphone (health)
+2026-12-15T14:43:24+08:00 example-www direct -> iphone (health)
+2026-12-15T14:45:26+08:00 controller stopped
+2026-12-15T14:45:27+08:00 TUN check direct HTTPS 200 (0.14s)
+2026-12-15T14:45:28+08:00 TUN check iphone HTTPS 200 (0.20s)
+2026-12-15T14:45:28+08:00 TUN check direct HTTPS 200 (0.05s)
+2026-12-15T14:45:28+08:00 TUN verified: direct -> iphone -> direct
+2026-12-15T14:45:28+08:00 started (tun)
+2026-12-15T14:45:28+08:00 example direct -> iphone (health)
+2026-12-15T14:45:28+08:00 example-www direct -> iphone (health)
+2026-12-15T14:50:00+08:00 reload skipped (ValueError)
+2026-12-15T14:52:32+08:00 controller stopped
+2026-12-15T14:52:38+08:00 TUN check direct HTTPS 200 (0.06s)
+2026-12-15T14:52:38+08:00 TUN check iphone HTTPS 200 (0.26s)
+2026-12-15T14:52:38+08:00 TUN check direct HTTPS 200 (0.06s)
+2026-12-15T14:52:38+08:00 TUN verified: direct -> iphone -> direct
+2026-12-15T14:52:38+08:00 started (tun)
+2026-12-15T14:52:39+08:00 example direct -> iphone (health)
+2026-12-15T14:52:39+08:00 example-www direct -> iphone (health)
+2026-12-15T17:27:26+08:00 example iphone -> direct (all failed)
+2026-12-15T17:27:26+08:00 example-www iphone -> direct (all failed)

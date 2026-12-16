@@ -1,0 +1,4 @@
+target/
+# Test goldens hold only fixed tokens and fake keys; the repo-wide *.json ignore is for secrets.
+!tests/golden/*.json
+!Cargo.toml

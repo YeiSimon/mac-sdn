@@ -1,0 +1,3 @@
+running (tun)
+{"github": {"outlet": "direct", "healthy": ["direct"], "pin": null}, "tokens": {"outlet": "direct", "healthy": ["direct"], "pin": null}, "games": {"outlet": "direct", "healthy": ["direct"], "pin": null}, "trace": {"outlet": "direct", "healthy": ["direct"], "pin": null}, "example": {"outlet": "direct", "healthy": [], "pin": null}, "example-www": {"outlet": "direct", "healthy": [], "pin": null}}
+saved pins {}

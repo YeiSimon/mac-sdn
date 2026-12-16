@@ -1,0 +1,6 @@
+github: would switch direct -> iphone
+tokens: would keep direct
+games: would keep direct
+trace: would keep direct
+example: would keep direct
+example-www: would keep direct

@@ -1,0 +1,14 @@
+.env
+*.key
+secrets/
+wgcf-account.toml
+generated/
+.venv/
+__pycache__/
+*.pyc
+*.conf
+*.pem
+*.json
+*.log
+*.toml
+rules.local.yaml

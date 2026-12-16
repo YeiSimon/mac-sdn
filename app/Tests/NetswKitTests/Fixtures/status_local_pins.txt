@@ -1,0 +1,3 @@
+running (local)
+{"github": {"outlet": "iphone", "healthy": ["direct", "iphone"], "pin": "iphone"}, "tokens": {"outlet": "iphone", "healthy": ["iphone"], "pin": null}, "trace": {"outlet": "direct", "healthy": "pending", "pin": null}, "h100": {"outlet": "direct", "healthy": null, "pin": null}}
+saved pins {'github': 'iphone', 'example-www': "dir'ect"}

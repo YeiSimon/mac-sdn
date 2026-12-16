@@ -1,0 +1,41 @@
+--- a/netsw
++++ b/netsw
+@@ -18,8 +18,10 @@
+     sub.add_parser("local", help="run sing-box locally without system routing")
+     sub.add_parser("check", help="test the current local HTTPS route").add_argument("dest")
+     sub.add_parser("test-links", help="check direct and iPhone via Cloudflare without TUN")
+-    for action in ("status", "log", "off"):
+-        sub.add_parser(action)
++    for action in ("status", "log"):
++        sub.add_parser(action).add_argument("--json", action="store_true",
++                                            help="machine-readable output for tools such as the macOS app")
++    sub.add_parser("off")
+     for action in ("pin", "unpin"):
+         cmd = sub.add_parser(action)
+         cmd.add_argument("dest")
+@@ -68,12 +70,23 @@
+         return ctl.off()
+     if args.action == "log":
+         path = state / "switch.log"
+-        if path.exists():
++        if path.exists() and args.json:
++            import json
++            for line in path.read_text().splitlines():
++                stamp, _, message = line.partition(" ")
++                print(json.dumps({"time": stamp, "message": message}))
++        elif path.exists():
+             print(path.read_text(), end="")
+     elif args.action == "status":
+         active = ctl.running()
+-        print(f"running ({ctl.mode() or 'starting'})" if active else "shutdown unverified" if (state / "unclean").exists() else "off")
++        mode = (ctl.mode() or "starting") if active else "unverified" if (state / "unclean").exists() else "off"
+         path = state / "status.json"
++        if args.json:
++            import json
++            resources = json.loads(path.read_text()) if active and path.exists() else None
++            print(json.dumps({"version": 1, "mode": mode, "resources": resources, "pins": ctl.pins()}))
++            return
++        print(f"running ({mode})" if active else "shutdown unverified" if mode == "unverified" else "off")
+         if active and path.exists():
+             print(path.read_text())
+         print("saved pins", ctl.pins())

@@ -1,0 +1,17 @@
+{
+ "dns_sd": {
+  "public": {
+   "output": "DATE: ---Tue 16 Dec 2026---\n10:00:00.000  ...STARTING...\nTimestamp     A/R  Flags         IF  Hostname                               Address                                      TTL\n10:00:00.123  Add  40000002      21  github.com.                            20.205.243.166                               60\n10:00:00.124  Add  40000002      21  github.com.                            20.205.243.160                               60\n10:00:00.125  Add  40000002      21  other.com.                             1.1.1.1                                      60\n10:00:00.126  Rmv  40000002      21  github.com.                            20.205.243.160                               60\n",
+   "result": "20.205.243.166"
+  },
+  "private": {
+   "output": "DATE: ---Tue 16 Dec 2026---\n10:00:00.000  ...STARTING...\nTimestamp     A/R  Flags         IF  Hostname                               Address                                      TTL\n10:00:00.123  Add  40000002      21  github.com.                            10.0.0.5                               60\n10:00:00.124  Add  40000002      21  github.com.                            20.205.243.160                               60\n10:00:00.125  Add  40000002      21  other.com.                             1.1.1.1                                      60\n10:00:00.126  Rmv  40000002      21  github.com.                            20.205.243.160                               60\n",
+   "result": null
+  },
+  "empty": {
+   "output": "",
+   "result": null
+  }
+ },
+ "hardware_ports": "\nHardware Port: Ethernet\nDevice: en0\nEthernet Address: 00:00:00:00:00:00\n\nHardware Port: Wi-Fi\nDevice: en1\nEthernet Address: 00:00:00:00:00:01\n\nHardware Port: iPhone USB\nDevice: en7\nEthernet Address: 00:00:00:00:00:02\n"
+}

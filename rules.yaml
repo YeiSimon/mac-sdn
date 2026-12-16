@@ -1,0 +1,15 @@
+# Add the company's private DNS suffixes before live use.
+intranet: []
+intranet_reviewed: false
+destinations:
+  tokens: {host: token.example.net, port: 443, outlets: [direct, warp, ap01]}
+  github: {host: github.com, port: 443, outlets: [direct, warp, ap01, iphone]}
+  games: {host: api.example.org, port: 443, outlets: [direct, warp, ap01]}
+  h100: {host: 93.184.215.14, port: 30022, outlets: [direct, warp, ap01]}
+  example:
+    host: "www.*.example.com"
+    probe: null  # Set a real matching hostname in rules.local.yaml before live use.
+    port: 443
+    outlets: [direct, warp, ap01]
+  # Keep the apex direct pending review of the network's TLS certificate.
+  example-root: {host: example.com, port: 443, outlets: [direct]}

@@ -1,0 +1,8 @@
+# Wi-Fi is the macOS default. Only these TCP destinations can use USB.
+intranet: []
+intranet_reviewed: false
+destinations:
+  github: {host: github.com, port: 443, outlets: [direct, iphone]}
+  tokens: {host: token.example.net, port: 443, outlets: [direct, iphone]}
+  games: {host: api.example.org, port: 443, outlets: [direct, iphone]}
+  trace: {host: www.cloudflare.com, port: 443, outlets: [direct, iphone]}

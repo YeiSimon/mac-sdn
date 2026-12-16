@@ -1,0 +1,380 @@
+import AppKit
+import Foundation
+import NetswKit
+import Observation
+
+struct Notice: Identifiable, Equatable {
+    let id = UUID()
+    let text: String
+    let isError: Bool
+}
+
+struct CommandOutput: Identifiable {
+    let id = UUID()
+    let title: String
+    let command: String
+    let text: String
+    let isError: Bool
+}
+
+enum TimeWindow: String, CaseIterable, Identifiable {
+    case hour = "1h", sixHours = "6h", day = "24h"
+    var id: String { rawValue }
+    var seconds: TimeInterval {
+        switch self {
+        case .hour: 3600
+        case .sixHours: 6 * 3600
+        case .day: 24 * 3600
+        }
+    }
+}
+
+@MainActor @Observable
+final class Store {
+    static let defaultCheckout = "~/mac-sdn"
+
+    var checkoutPath: String {
+        didSet {
+            UserDefaults.standard.set(checkoutPath, forKey: "checkoutPath")
+            backend = Backend.resolve(checkout: checkoutURL, engine: engine)
+            client = NetswClient(runner: backend.runner)
+            history = HealthHistory()
+            Task { await refreshNow() }
+        }
+    }
+    var pollInterval: Double { didSet { UserDefaults.standard.set(pollInterval, forKey: "pollInterval") } }
+    var appearance: String { didSet { UserDefaults.standard.set(appearance, forKey: "appearance") } }
+    /// Which netsw runs actions: the bundled Rust binary (default) or the checkout's Python ./netsw.
+    var engine: Backend.Engine {
+        didSet {
+            UserDefaults.standard.set(engine.rawValue, forKey: "engine")
+            backend = Backend.resolve(checkout: checkoutURL, engine: engine)
+            client = NetswClient(runner: backend.runner)
+        }
+    }
+
+    private(set) var status: Status?
+    private(set) var statusError: String?
+    private(set) var events: [LogEvent] = []
+    private(set) var lastUpdated: Date?
+    private(set) var history = HealthHistory()
+    private(set) var inFlight: Set<String> = []
+    private(set) var localProcessRunning = false
+    private(set) var localOutput: [String] = []
+    var notice: Notice?
+    var output: CommandOutput?
+    var window: TimeWindow = .hour
+    /// Fixed clock for screenshots; nil means live.
+    var now: Date?
+
+    private var client: NetswClient
+    private var pollTask: Task<Void, Never>?
+    private var polling = false
+    private var tick = 0
+    private var logTail = LogTail(url: URL(fileURLWithPath: "/dev/null"))
+    /// Where the last status came from: "files" (direct read) or "netsw status" (fallback).
+    private(set) var source = ""
+    private var localProcess: Process?
+    let demo: Bool
+
+    init(demo: Bool = false) {
+        let d = UserDefaults.standard
+        let path = d.string(forKey: "checkoutPath") ?? Self.defaultCheckout
+        checkoutPath = path
+        pollInterval = d.object(forKey: "pollInterval") as? Double ?? 3
+        appearance = d.string(forKey: "appearance") ?? "dark"
+        let engineChoice = Backend.Engine(rawValue: d.string(forKey: "engine") ?? "") ?? .rust
+        engine = engineChoice
+        let resolved = Backend.resolve(checkout: URL(fileURLWithPath: (path as NSString).expandingTildeInPath), engine: engineChoice)
+        backend = resolved
+        client = NetswClient(runner: resolved.runner)
+        self.demo = demo
+        if !demo { history = Self.loadHistory() ?? HealthHistory() }
+    }
+
+    /// The netsw actually in use: the checkout if it has ./netsw, else the copy bundled in the app.
+    private(set) var backend: Backend
+
+    var checkoutURL: URL { URL(fileURLWithPath: (checkoutPath as NSString).expandingTildeInPath) }
+    var overall: Overall { Overall.from(status: status, error: statusError != nil) }
+    var destinations: [DestinationStatus] { status?.destinations ?? [] }
+    var mode: Mode? { status?.mode }
+    var lastSwitches: [String: LogEvent] { Timeline.lastSwitch(events) }
+    var clock: Date { now ?? Date() }
+
+    /// Destinations to show: live status first, else whatever pins / history know about.
+    var destinationNames: [String] {
+        if !destinations.isEmpty { return destinations.map(\.name) }
+        let names = Set(history.samples.keys).union(status.map { Array($0.savedPins.keys) } ?? [])
+        return names.sorted()
+    }
+
+    // MARK: Polling
+
+    func start() {
+        guard pollTask == nil, !demo else { return }
+        pollTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                await self.poll()
+                try? await Task.sleep(for: .seconds(max(1, self.pollInterval)))
+            }
+        }
+    }
+
+    func refreshNow() async {
+        tick = 0
+        await poll()
+    }
+
+    /// Never overlaps: a manual refresh during a scheduled poll is skipped.
+    private func poll() async {
+        guard !polling, !demo else { return }
+        polling = true
+        defer { polling = false }
+        do {
+            // Read generated/ directly; fall back to `netsw status` only if the files cannot be read.
+            let s: Status
+            do {
+                s = try StateReader(root: backend.root).status()
+                source = "files"
+            } catch {
+                s = try await client.status()
+                source = "netsw status"
+            }
+            status = s
+            statusError = nil
+            let before = history
+            history.record(s, at: Date())
+            if history != before { saveHistory() }
+        } catch {
+            statusError = "\(error)"
+        }
+        // Only bytes appended to switch.log since the last poll are read.
+        if logTail.url != StateReader(root: backend.root).state.appendingPathComponent("switch.log") {
+            logTail = LogTail(url: StateReader(root: backend.root).state.appendingPathComponent("switch.log"))
+        }
+        if logTail.refresh() || events.count != logTail.events.count { events = logTail.events }
+        tick += 1
+        lastUpdated = Date()
+        if localProcess != nil { readLocalOutput() }
+    }
+
+    // MARK: Actions
+
+    func isBusy(_ key: String) -> Bool { inFlight.contains(key) }
+
+    private func perform(_ key: String, success: ((String) -> String)? = nil,
+                         _ body: @escaping () async throws -> String) async {
+        guard !inFlight.contains(key) else { return }
+        inFlight.insert(key)
+        defer { inFlight.remove(key) }
+        do {
+            let out = try await body()
+            notice = Notice(text: success?(out) ?? (out.isEmpty ? "\(key): done" : out), isError: false)
+        } catch {
+            notice = Notice(text: "\(key): \(error)", isError: true)
+        }
+        await refreshNow()
+    }
+
+    private func showOutput(_ key: String, title: String, command: String,
+                            _ body: @escaping () async throws -> String) async {
+        guard !inFlight.contains(key) else { return }
+        inFlight.insert(key)
+        defer { inFlight.remove(key) }
+        do {
+            output = CommandOutput(title: title, command: command, text: try await body(), isError: false)
+        } catch {
+            output = CommandOutput(title: title, command: command, text: "\(error)", isError: true)
+        }
+        await refreshNow()
+    }
+
+    func off() async { await perform("off") { try await self.client.off() } }
+
+    func pin(_ dest: String, _ outlet: String) async {
+        await perform("pin \(dest)", success: { _ in "Pinned \(dest) to \(outlet)" }) {
+            try await self.client.pin(dest, to: outlet); return ""
+        }
+    }
+
+    func unpin(_ dest: String) async {
+        await perform("unpin \(dest)", success: { _ in "Unpinned \(dest)" }) {
+            try await self.client.unpin(dest); return ""
+        }
+    }
+
+    func add(_ dest: String, host: String, port: Int, outlets: [String]) async {
+        await perform("add") { try await self.client.add(dest, host: host, port: port, outlets: outlets) }
+        if notice?.isError == false {
+            notice = Notice(text: "\(notice?.text ?? "added"). Restart netsw (Off, then Up) to apply.", isError: false)
+        }
+    }
+
+    func remove(_ dest: String) async {
+        await perform("remove \(dest)") { try await self.client.remove(dest) }
+    }
+
+    func check(_ dest: String) async {
+        await showOutput("check \(dest)", title: "Check \(dest)", command: "netsw check \(dest)") {
+            try await self.client.check(dest)
+        }
+    }
+
+    func testLinks() async {
+        await showOutput("test-links", title: "Test links", command: "netsw test-links") { try await self.client.testLinks() }
+    }
+
+    func upCheck() async {
+        await showOutput("up --check", title: "Preflight", command: "netsw up --check") { try await self.client.upCheck() }
+    }
+
+    func dryRun(_ failing: [String]) async {
+        let cmd = (["netsw", "--dry-run"] + failing.flatMap { ["--fail", $0] }).joined(separator: " ")
+        await showOutput("dry-run", title: "Dry run", command: cmd) { try await self.client.dryRun(failing: failing) }
+    }
+
+    // MARK: up / local
+
+    /// `netsw up` asks for administrator authentication with `sudo -v` (needs a TTY) and may ask for intranet
+    /// suffixes on first launch, then stays in the foreground. It is opened in Terminal; the app never sees a password.
+    nonisolated static func upScript(for backend: Backend) -> String {
+        """
+        #!/bin/zsh -l
+        # Generated by MacSDN. Starts the Wi-Fi + iPhone TUN in this window. Ctrl-C or `netsw off` stops it.
+        cd \(shellQuote(backend.root.path)) || exit 1
+        \(backend.environment.map { "export \($0.key)=\(shellQuote($0.value))" }.joined(separator: "\n"))
+        exec \(backend.executableForShell) up
+
+        """
+    }
+
+    func openUpInTerminal() {
+        let script = Self.upScript(for: backend)
+        do {
+            let url = try Self.supportDirectory().appendingPathComponent("netsw-up.command")
+            try script.write(to: url, atomically: true, encoding: .utf8)
+            try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: url.path)
+            let terminal = URL(fileURLWithPath: "/System/Applications/Utilities/Terminal.app")
+            NSWorkspace.shared.open([url], withApplicationAt: terminal, configuration: NSWorkspace.OpenConfiguration())
+            notice = Notice(text: "Opened Terminal for `netsw up`. Authenticate there; status updates here.", isError: false)
+        } catch {
+            notice = Notice(text: "Could not open Terminal: \(error.localizedDescription)", isError: true)
+        }
+    }
+
+    /// `netsw local` needs no privileges, so the app supervises it. Output goes to a file (not a pipe) so the
+    /// controller survives quitting the app; stop it with Off (`netsw off`).
+    func startLocal() {
+        guard localProcess == nil else { return }
+        do {
+            let logURL = try Self.supportDirectory().appendingPathComponent("local-output.txt")
+            FileManager.default.createFile(atPath: logURL.path, contents: nil)
+            let handle = try FileHandle(forWritingTo: logURL)
+            let p = backend.runner.makeProcess(["local"])
+            p.standardOutput = handle
+            p.standardError = handle
+            p.terminationHandler = { [weak self] proc in
+                let code = proc.terminationStatus
+                Task { @MainActor in self?.localEnded(code) }
+            }
+            try p.run()
+            localProcess = p
+            localProcessRunning = true
+            localOutput = []
+            notice = Notice(text: "Started `netsw local` (pid \(p.processIdentifier)).", isError: false)
+        } catch {
+            notice = Notice(text: "Could not start local mode: \(error.localizedDescription)", isError: true)
+        }
+        Task { await refreshNow() }
+    }
+
+    private func localEnded(_ code: Int32) {
+        readLocalOutput()
+        localProcess = nil
+        localProcessRunning = false
+        let last = localOutput.last ?? ""
+        notice = Notice(text: code == 0 ? "Local mode exited." : "Local mode exited (\(code)). \(last)", isError: code != 0)
+        Task { await refreshNow() }
+    }
+
+    private func readLocalOutput() {
+        guard let url = try? Self.supportDirectory().appendingPathComponent("local-output.txt"),
+              let data = try? Data(contentsOf: url) else { return }
+        let tail = data.suffix(8192)
+        localOutput = Array(String(decoding: tail, as: UTF8.self).split(whereSeparator: \.isNewline).suffix(40).map(String.init))
+    }
+
+    func openRules() {
+        let fm = FileManager.default
+        let candidates = ["rules.local.yaml", "rules.dual.yaml", "rules.yaml"].map { backend.root.appendingPathComponent($0) }
+        guard let url = candidates.first(where: { fm.fileExists(atPath: $0.path) }) else {
+            notice = Notice(text: "No rules file in \(backend.root.path)", isError: true)
+            return
+        }
+        let textEdit = URL(fileURLWithPath: "/System/Applications/TextEdit.app")
+        if let app = NSWorkspace.shared.urlForApplication(toOpen: url) {
+            NSWorkspace.shared.open([url], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
+        } else {
+            NSWorkspace.shared.open([url], withApplicationAt: textEdit, configuration: NSWorkspace.OpenConfiguration())
+        }
+    }
+
+    func revealCheckout() { NSWorkspace.shared.activateFileViewerSelecting([backend.root]) }
+
+    // MARK: Timeline
+
+    func segments(for name: String) -> [Segment] {
+        let to = clock
+        let names = destinationNames
+        let fromLog = Timeline.samples(fromLog: events, destinations: names)[name] ?? []
+        return Timeline.segments(log: fromLog, observed: history.samples(for: name),
+                                 from: to.addingTimeInterval(-window.seconds), to: to)
+    }
+
+    // MARK: Persistence
+
+    nonisolated static func supportDirectory() throws -> URL {
+        let base = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                               appropriateFor: nil, create: true)
+        let dir = base.appendingPathComponent("MacSDN", isDirectory: true)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true,
+                                                attributes: [.posixPermissions: 0o700])
+        return dir
+    }
+
+    private static func loadHistory() -> HealthHistory? {
+        guard let url = try? supportDirectory().appendingPathComponent("history.json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try? decoder.decode(HealthHistory.self, from: data)
+    }
+
+    private func saveHistory() {
+        guard let url = try? Self.supportDirectory().appendingPathComponent("history.json") else { return }
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        try? encoder.encode(history).write(to: url, options: .atomic)
+    }
+
+    // MARK: Demo
+
+    func loadDemo(status: Status, events: [LogEvent], history: HealthHistory, now: Date) {
+        self.status = status
+        self.events = events
+        self.history = history
+        self.now = now
+        self.lastUpdated = now
+    }
+
+    /// Quick diagnostics for Settings: where netsw's dependencies resolve in the login shell.
+    func resolveTools() async -> String {
+        let r = await ShellRunner(checkout: backend.root, executable: "/bin/sh", environment: backend.environment)
+            .run(["-c", "for t in python3 sing-box; do printf '%s: ' $t; command -v $t || echo 'not found'; done; python3 -c 'import yaml; print(\"PyYAML:\", yaml.__version__)' 2>&1 | tail -1"], timeout: 10)
+        return (r.stdout + r.stderr).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
+func shellQuote(_ s: String) -> String { "'" + s.replacingOccurrences(of: "'", with: "'\\''") + "'" }
