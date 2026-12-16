@@ -61,7 +61,10 @@ fn prepare(iphone_proxy: Option<&str>) -> Result<Prepared> {
     if mode()?.as_deref() != Some("local") && (running() || state().join("unclean").exists()) {
         return Err(Error::exit("Check ./netsw status before starting another TUN."));
     }
-    let binary = which("sing-box").ok_or_else(|| Error::exit("sing-box is missing from PATH."))?;
+    // Installed (pkg) setups also ship a root-owned sing-box next to the helper; use it if PATH has none.
+    let bundled = Path::new(crate::plane::HELPER_DIR).join("sing-box");
+    let binary = which("sing-box").or_else(|| bundled.exists().then_some(bundled))
+        .ok_or_else(|| Error::exit("sing-box is missing from PATH."))?;
     let binary = binary.canonicalize()?.to_string_lossy().into_owned();
     let (targets, suffixes) = dual_policy()?;
     let phone = if iphone_proxy.is_some() { None } else { Some(controller::iphone_device()?) };
@@ -168,10 +171,16 @@ pub fn up(check_only: bool, iphone_proxy: Option<String>) -> Result<()> {
         println!("Preflight OK. No TUN started.");
         return Ok(());
     }
-    if !std::io::stdin().is_terminal() {
+    // With the installed helper (MacSDN pkg) no password or terminal is needed; otherwise sudo asks in a TTY.
+    let helper = crate::plane::installed_helper();
+    let interactive = std::io::stdin().is_terminal();
+    if helper.is_none() && !interactive {
         return Err(Error::exit("Start ./netsw up from an interactive terminal."));
     }
     let local_rules = root().join("rules.local.yaml");
+    if !local_rules.exists() && !interactive {
+        return Err(Error::exit("Set the intranet suffixes first (MacSDN: Rules), or run ./netsw up in a terminal."));
+    }
     if !local_rules.exists() {
         print!("只填必須直連的內網網域，勿填要用手機的網站（逗號分隔，沒有請按 Enter）：");
         std::io::stdout().flush()?;
@@ -201,17 +210,22 @@ pub fn up(check_only: bool, iphone_proxy: Option<String>) -> Result<()> {
     }
     println!("Starting TUN. Leave this window open. Ctrl-C or ./netsw off stops it.");
     std::io::stdout().flush()?;
-    // Only the operator runs this command, in their own terminal. No password handling here.
-    let status = Command::new("/usr/bin/sudo").arg("-v").status()?;
-    if !status.success() {
-        return Err(Error::Py("CalledProcessError", "sudo -v".into()));
+    if helper.is_none() {
+        // Only the operator runs this command, in their own terminal. No password handling here.
+        let status = Command::new("/usr/bin/sudo").arg("-v").status()?;
+        if !status.success() {
+            return Err(Error::Py("CalledProcessError", "sudo -v".into()));
+        }
     }
     let restore_local = mode()?.as_deref() == Some("local");
     if restore_local {
         controller::off()?;
     }
-    let cmd: Vec<String> = ["/usr/bin/sudo", "-n", "/bin/sh"].iter().map(|s| s.to_string())
-        .chain([root().join("tun.sh").to_string_lossy().into_owned(), p.binary.clone()]).collect();
+    let cmd: Vec<String> = match &helper {
+        Some(h) => vec!["/usr/bin/sudo".into(), "-n".into(), h.clone(), "plane".into()],
+        None => ["/usr/bin/sudo", "-n", "/bin/sh"].iter().map(|s| s.to_string())
+            .chain([root().join("tun.sh").to_string_lossy().into_owned(), p.binary.clone()]).collect(),
+    };
     match run(&cmd, None, Some((targets.clone(), data)), None,
               Some(reloader(p.binary.clone(), p.phone.clone(), false, iphone_proxy.clone()))) {
         Err(Error::TunCheckFailed) => {

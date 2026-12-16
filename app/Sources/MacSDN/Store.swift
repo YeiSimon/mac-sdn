@@ -69,7 +69,9 @@ final class Store {
     private(set) var lastUpdated: Date?
     private(set) var history = HealthHistory()
     private(set) var inFlight: Set<String> = []
-    private(set) var localProcessRunning = false
+    var localProcessRunning: Bool { !supervised.isEmpty }
+    /// Which supervised command the output card shows ("local" or "up").
+    private(set) var outputCommand = "local"
     private(set) var localOutput: [String] = []
     var notice: Notice?
     var output: CommandOutput?
@@ -79,12 +81,19 @@ final class Store {
 
     private var client: NetswClient
     private var pollTask: Task<Void, Never>?
+    private var trafficTask: Task<Void, Never>?
+
+    /// Live traffic from sing-box's local API, sampled every second while netsw runs.
+    private(set) var traffic = TrafficMeter()
+    private(set) var trafficError: String?
+
+    func loadDemoTraffic(_ meter: TrafficMeter) { traffic = meter }
     private var polling = false
     private var tick = 0
     private var logTail = LogTail(url: URL(fileURLWithPath: "/dev/null"))
     /// Where the last status came from: "files" (direct read) or "netsw status" (fallback).
     private(set) var source = ""
-    private var localProcess: Process?
+    private var supervised: [String: Process] = [:]
     let demo: Bool
 
     init(demo: Bool = false) {
@@ -145,6 +154,28 @@ final class Store {
                 try? await Task.sleep(for: .seconds(max(1, self.pollInterval)))
             }
         }
+        trafficTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                await self.pollTraffic()
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+
+    private func pollTraffic() async {
+        guard let m = mode, m == .tun || m == .local || m == .starting else {
+            if traffic.latest != nil { traffic.reset() }
+            trafficError = nil
+            return
+        }
+        do {
+            let snap = try await TrafficEndpoint.read(root: backend.root).fetch()
+            traffic.record(snap, at: Date())
+            trafficError = nil
+        } catch {
+            trafficError = "sing-box API not reachable yet"
+        }
     }
 
     func refreshNow() async {
@@ -182,7 +213,7 @@ final class Store {
         if logTail.refresh() || events.count != logTail.events.count { events = logTail.events }
         tick += 1
         lastUpdated = Date()
-        if localProcess != nil { readLocalOutput() }
+        if !supervised.isEmpty { readSupervisedOutput() }
     }
 
     // MARK: Actions
@@ -347,43 +378,58 @@ final class Store {
         }
     }
 
-    /// `netsw local` needs no privileges, so the app supervises it. Output goes to a file (not a pipe) so the
-    /// controller survives quitting the app; stop it with Off (`netsw off`).
-    func startLocal() {
-        guard localProcess == nil else { return }
+    /// Installed by MacSDN.pkg: lets `netsw up` start sing-box as root with no password or Terminal.
+    static let helperPath = "/Library/PrivilegedHelperTools/mac-sdn/netsw"
+    var helperInstalled: Bool { backend.engine == .rust && FileManager.default.fileExists(atPath: Self.helperPath) }
+
+    /// Up: in the background when the installer's helper is present, otherwise in Terminal (sudo needs a TTY).
+    func isSupervising(_ command: String) -> Bool { supervised[command] != nil }
+
+    func up() {
+        if helperInstalled { startSupervised("up") } else { openUpInTerminal() }
+    }
+
+    func startLocal() { startSupervised("local") }
+
+    /// `netsw local` (no privileges) and, with the helper, `netsw up` run supervised by the app. Output goes to a
+    /// file (not a pipe) so the controller survives quitting the app; stop it with Off (`netsw off`).
+    private func startSupervised(_ command: String) {
+        guard supervised[command] == nil else { return }
         do {
-            let logURL = try Self.supportDirectory().appendingPathComponent("local-output.txt")
+            let logURL = try Self.supportDirectory().appendingPathComponent("\(command)-output.txt")
             FileManager.default.createFile(atPath: logURL.path, contents: nil)
             let handle = try FileHandle(forWritingTo: logURL)
-            let p = backend.runner.makeProcess(["local"])
+            let p = backend.runner.makeProcess([command])
+            p.standardInput = FileHandle.nullDevice
             p.standardOutput = handle
             p.standardError = handle
             p.terminationHandler = { [weak self] proc in
                 let code = proc.terminationStatus
-                Task { @MainActor in self?.localEnded(code) }
+                Task { @MainActor in self?.supervisedEnded(command, code) }
             }
             try p.run()
-            localProcess = p
-            localProcessRunning = true
+            supervised[command] = p
+            outputCommand = command
             localOutput = []
-            notice = Notice(text: "Started `netsw local` (pid \(p.processIdentifier)).", isError: false)
+            notice = Notice(text: "Started `netsw \(command)` (pid \(p.processIdentifier)).", isError: false)
         } catch {
-            notice = Notice(text: "Could not start local mode: \(error.localizedDescription)", isError: true)
+            notice = Notice(text: "Could not start netsw \(command): \(error.localizedDescription)", isError: true)
         }
         Task { await refreshNow() }
     }
 
-    private func localEnded(_ code: Int32) {
-        readLocalOutput()
-        localProcess = nil
-        localProcessRunning = false
+    private func supervisedEnded(_ command: String, _ code: Int32) {
+        supervised[command] = nil
+        outputCommand = command
+        readSupervisedOutput()
         let last = localOutput.last ?? ""
-        notice = Notice(text: code == 0 ? "Local mode exited." : "Local mode exited (\(code)). \(last)", isError: code != 0)
+        notice = Notice(text: code == 0 ? "netsw \(command) exited." : "netsw \(command) exited (\(code)). \(last)",
+                        isError: code != 0)
         Task { await refreshNow() }
     }
 
-    private func readLocalOutput() {
-        guard let url = try? Self.supportDirectory().appendingPathComponent("local-output.txt"),
+    private func readSupervisedOutput() {
+        guard let url = try? Self.supportDirectory().appendingPathComponent("\(outputCommand)-output.txt"),
               let data = try? Data(contentsOf: url) else { return }
         let tail = data.suffix(8192)
         localOutput = Array(String(decoding: tail, as: UTF8.self).split(whereSeparator: \.isNewline).suffix(40).map(String.init))

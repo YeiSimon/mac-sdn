@@ -5,6 +5,7 @@ mod error;
 mod health;
 mod net;
 mod policy;
+mod plane;
 mod pyjson;
 mod rules;
 mod startup;
@@ -90,6 +91,9 @@ enum Action {
         #[arg(long)]
         rename: Option<String>,
     },
+    /// root data plane for installed setups (run by `up` through sudo; not for direct use)
+    #[command(hide = true)]
+    Plane { config: std::path::PathBuf },
     /// replace the intranet suffixes (comma or space separated; none clears them) (Rust netsw only)
     Intranet { suffixes: Vec<String> },
     Generate {
@@ -204,7 +208,7 @@ fn dispatch(action: Action) -> Result<()> {
             let cmd = if launcher.first().map(String::as_str) == Some("--") { launcher[1..].to_vec() } else { launcher };
             controller::run(&cmd, warp_proxy_port, None, iphone_proxy, None)
         }
-        Action::TestLinks { .. } => unreachable!(),
+        Action::TestLinks { .. } | Action::Plane { .. } => unreachable!(),
     }
 }
 
@@ -225,6 +229,9 @@ fn main() -> ExitCode {
             if iphone_proxy.as_deref() == Some("") { *iphone_proxy = None; }
         }
         _ => {}
+    }
+    if let Action::Plane { config } = &action {
+        return report(plane::run(config));
     }
     if let Action::TestLinks { iphone_proxy } = &action {
         return match controller::test_links(iphone_proxy.as_deref()) {

@@ -50,6 +50,7 @@ struct MainView: View {
                             text: "Check Activity Monitor for this checkout's sing-box (generated/live.json) and SSH master (generated/ap.sock), quit only those, verify routes, then clear generated/unclean. See the netsw README, \"Advanced launcher and rollback\".")
             }
             Overview()
+            TrafficCard()
             DestinationsCard()
             TimelineCard()
             HStack(alignment: .top, spacing: 24) {
@@ -95,16 +96,17 @@ private struct Header: View {
                 }
             Button { store.startLocal() } label: { Text("Local") }
                 .buttonStyle(.vercel)
-                .disabled(mode != .off || store.localProcessRunning)
+                .disabled(mode != .off || store.isSupervising("local"))
                 .help("Run `netsw local` (no system routing) supervised by this app")
             Button { confirmOff = true } label: { if store.isBusy("off") { Spinner() } else { Text("Off") } }
                 .buttonStyle(.vercel(.danger))
                 .disabled(mode == nil || mode == .off)
                 .help("Stop with `netsw off`")
-            Button { store.openUpInTerminal() } label: { Text("Up") }
+            Button { store.up() } label: { Text("Up") }
                 .buttonStyle(.vercelPrimary)
-                .disabled(!(mode == .off || mode == .local))
-                .help("Open Terminal and run `netsw up` (Wi-Fi + iPhone TUN, asks for your password there)")
+                .disabled(!(mode == .off || mode == .local) || store.isSupervising("up"))
+                .help(store.helperInstalled ? "Start the Wi-Fi + iPhone TUN (`netsw up`) in the background"
+                                            : "Open Terminal and run `netsw up` (Wi-Fi + iPhone TUN, asks for your password there)")
         }
     }
 }
@@ -238,10 +240,11 @@ private struct DestinationsCard: View {
 
     private func row(header: Bool) -> some View {
         HStack(spacing: 0) {
-            Eyebrow(text: "Destination").frame(width: 200, alignment: .leading)
+            Eyebrow(text: "Destination").frame(width: 170, alignment: .leading)
             Eyebrow(text: "Outlet").frame(width: 120, alignment: .leading)
-            Eyebrow(text: "Healthy outlets").frame(width: 200, alignment: .leading)
-            Eyebrow(text: "Pin").frame(width: 100, alignment: .leading)
+            Eyebrow(text: "Healthy outlets").frame(width: 170, alignment: .leading)
+            Eyebrow(text: "Pin").frame(width: 90, alignment: .leading)
+            Eyebrow(text: "Traffic").frame(width: 140, alignment: .leading)
             Eyebrow(text: "Last switch").frame(minWidth: 140, alignment: .leading)
             Spacer()
         }
@@ -262,13 +265,14 @@ private struct DestinationRow: View {
             HStack(spacing: 10) {
                 Dot(color: Theme.color(dest.condition))
                 Text(dest.name).font(.system(size: 13, weight: .medium)).foregroundStyle(Theme.text)
-            }.frame(width: 200, alignment: .leading)
+            }.frame(width: 170, alignment: .leading)
             Text(dest.outlet).font(Theme.mono).foregroundStyle(dest.condition == .healthy ? Theme.text : Theme.color(dest.condition))
                 .frame(width: 120, alignment: .leading)
-            healthView.frame(width: 200, alignment: .leading)
+            healthView.frame(width: 170, alignment: .leading)
             Group {
                 if let pin = dest.pin { Pill(text: pin) } else { Text("auto").font(Theme.monoSmall).foregroundStyle(Theme.tertiary) }
-            }.frame(width: 100, alignment: .leading)
+            }.frame(width: 90, alignment: .leading)
+            trafficView.frame(width: 140, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 if let e = lastSwitch {
                     Text(relative(e.timestamp, now: store.clock)).font(.system(size: 12)).foregroundStyle(Theme.text)
@@ -283,7 +287,18 @@ private struct DestinationRow: View {
         .padding(.horizontal, 20).frame(height: 52)
         .confirmationDialog("Remove \(dest.name)?", isPresented: $confirmRemove) {
             Button("Remove (netsw remove \(dest.name))", role: .destructive) { Task { await store.remove(dest.name) } }
-        } message: { Text("Deletes the destination from rules.local.yaml. Restart netsw to apply.") }
+        } message: { Text("Deletes the destination from rules.local.yaml. A running netsw applies it within seconds.") }
+    }
+
+    @ViewBuilder private var trafficView: some View {
+        if let g = store.traffic.byDestination[dest.name] {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("↓\(ByteFormat.rate(g.rate.down))").font(Theme.monoSmall).foregroundStyle(Theme.text)
+                Text("\(g.connections) conn · \(ByteFormat.bytes(Double(g.bytes)))").font(Theme.monoSmall).foregroundStyle(Theme.tertiary)
+            }
+        } else {
+            Text(store.traffic.latest == nil ? "—" : "idle").font(Theme.monoSmall).foregroundStyle(Theme.tertiary)
+        }
     }
 
     @ViewBuilder private var healthView: some View {
@@ -486,7 +501,8 @@ private struct LocalOutputCard: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                SectionHeader(title: "netsw local", subtitle: store.localProcessRunning ? "Supervised by this app" : "Exited")
+                SectionHeader(title: "netsw \(store.outputCommand)",
+                              subtitle: store.isSupervising(store.outputCommand) ? "Running in the background, supervised by this app" : "Exited")
                 VStack(alignment: .leading, spacing: 3) {
                     ForEach(Array(store.localOutput.suffix(16).enumerated()), id: \.offset) { _, line in
                         Text(line).font(Theme.monoSmall).foregroundStyle(Theme.secondary).lineLimit(2)

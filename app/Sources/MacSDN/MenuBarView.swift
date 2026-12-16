@@ -20,6 +20,21 @@ struct MenuBarView: View {
                 if let u = store.lastUpdated { Text(relative(u, now: store.clock)).font(.system(size: 10)).foregroundStyle(Theme.tertiary) }
             }
             .padding(14)
+            if store.traffic.latest != nil {
+                Divider().overlay(Theme.border)
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 14) {
+                        Text("↓ \(ByteFormat.rate(store.traffic.rate.down))").font(.system(size: 13, weight: .semibold, design: .monospaced))
+                            .foregroundStyle(Theme.text)
+                        Text("↑ \(ByteFormat.rate(store.traffic.rate.up))").font(.system(size: 13, design: .monospaced))
+                            .foregroundStyle(Theme.secondary)
+                        Spacer()
+                        Text(store.traffic.byOutlet.map { "\($0.id) \($0.connections)" }.joined(separator: " · "))
+                            .font(Theme.monoSmall).foregroundStyle(Theme.tertiary)
+                    }
+                    Sparkline(samples: Array(store.traffic.history.suffix(120))).frame(height: 28)
+                }.padding(.horizontal, 14).padding(.vertical, 10)
+            }
             Divider().overlay(Theme.border)
             VStack(spacing: 0) {
                 if store.destinations.isEmpty {
@@ -50,8 +65,9 @@ struct MenuBarView: View {
                     openWindow(id: "main")
                     NSApp.activate()
                 }
-                row("Up (TUN) in Terminal…", "play.fill", enabled: mode == .off || mode == .local) { store.openUpInTerminal() }
-                row("Local mode", "laptopcomputer", enabled: mode == .off && !store.localProcessRunning) { store.startLocal() }
+                row(store.helperInstalled ? "Up (TUN)" : "Up (TUN) in Terminal…", "play.fill",
+                    enabled: (mode == .off || mode == .local) && !store.isSupervising("up")) { store.up() }
+                row("Local mode", "laptopcomputer", enabled: mode == .off && !store.isSupervising("local")) { store.startLocal() }
                 row("Off", "stop.fill", enabled: mode != nil && mode != .off, destructive: true) { Task { await store.off() } }
                 row("Refresh", "arrow.clockwise") { Task { await store.refreshNow() } }
                 row("Open rules file", "doc.text") { store.openRules() }

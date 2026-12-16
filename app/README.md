@@ -13,6 +13,31 @@ Light mode: [main](docs/screenshots/main-light.png), [menu bar](docs/screenshots
 The screenshots are rendered by the app itself (`MacSDN --snapshot docs/screenshots`) from demo data that matches the
 format of real `netsw` output, so they are reproducible and need no screen-recording permission.
 
+## Install (package)
+
+```sh
+cd app
+scripts/make-pkg.sh         # dist/MacSDN-<version>.pkg
+```
+
+Open the `.pkg` and enter your password once. It installs:
+
+| Where | What |
+| --- | --- |
+| `/Applications/MacSDN.app` | the app (with the Rust netsw inside) |
+| `/Library/PrivilegedHelperTools/mac-sdn/` | root-owned `netsw` helper, a root-owned copy of `sing-box`, `uninstall.sh` |
+| `/etc/sudoers.d/mac-sdn` | one rule: you may run `…/mac-sdn/netsw plane <path>` as root without a password |
+
+After that, **Up** starts the TUN in the background: no Terminal and no password prompt. Its output appears in
+the app. The helper (`netsw plane`) only runs its own root-owned sing-box, and only with your private
+`generated/live.json`. It reads the file without following links and refuses any config with file paths, log
+output, rule sets, an external UI or non-loopback listeners, so it cannot be used to write or read files as root.
+What it does allow: any program running as you can start or stop mac-sdn's routing without a password.
+
+The package is unsigned, for your own Macs. macOS asks you to allow it once in System Settings → Privacy &
+Security. Remove it with `sudo /Library/PrivilegedHelperTools/mac-sdn/uninstall.sh`; your rules and state are kept.
+Without the package, Up still opens Terminal (below).
+
 ## Build and run
 
 Requires macOS 15+ and Swift 6 (the Command Line Tools are enough; Xcode is not needed).
@@ -104,6 +129,17 @@ If the files cannot be read (for example a malformed `pins.json`), the app falls
 `MacSDN --compare-state <root>` prints both readings and exits 0 when they agree; against the live TUN setup they
 matched. Actions (up, off, pin, add, ...) still run netsw commands as
 `/bin/zsh -lc 'exec "$0" "$@"' ./netsw <args>`, off the main thread with timeouts.
+
+### Traffic
+
+The Traffic card samples sing-box's local API (`GET /connections` on `127.0.0.1:19090`, with the secret from
+`generated/live.json`) every second while netsw runs. It is read-only and has no effect on routing. It shows:
+
+- download and upload speed, with the last 5 minutes as a graph
+- speed and open connections per outlet (`direct`, `iphone`)
+- the busiest connections: host, the mac-sdn destination it matched (or `—` for everything else), outlet, speed
+
+The destinations table has a Traffic column, and the menu-bar panel shows the current speed.
 
 ### Status colors
 

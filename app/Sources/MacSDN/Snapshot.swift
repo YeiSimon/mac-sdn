@@ -63,9 +63,35 @@ enum Demo {
                              error: nil, dualProblem: nil)
     }
 
+    static func traffic() -> TrafficMeter {
+        var m = TrafficMeter()
+        let start = ISO8601DateFormatter().date(from: "2026-12-16T10:25:00+08:00")!
+        let flows: [(String, String, [String], Double)] = [
+            ("c1", "github.com", ["iphone", "dest-github"], 1_900_000), ("c2", "objects.githubusercontent.com", ["direct"], 1_200_000),
+            ("c3", "token.example.net", ["direct", "dest-tokens"], 240_000), ("c4", "www.demo.example.com", ["iphone", "dest-example-www"], 180_000),
+            ("c5", "api.example.org", ["direct", "dest-games"], 42_000), ("c6", "fonts.gstatic.com", ["direct"], 9_000),
+            ("c7", "www.cloudflare.com", ["direct", "dest-trace"], 1_200), ("c8", "updates.example.org", ["direct"], 0),
+        ]
+        var down: [String: Int64] = [:], up: [String: Int64] = [:]
+        var totalDown: Int64 = 1_840_000_000, totalUp: Int64 = 96_000_000
+        for i in 0...300 {
+            let wave = 0.55 + 0.45 * sin(Double(i) / 9) * cos(Double(i) / 23)
+            let conns = flows.map { id, host, chains, r -> TrafficSnapshot.Connection in
+                down[id, default: 50_000] += Int64(r * wave)
+                up[id, default: 5_000] += Int64(r * wave / 14)
+                return .init(id: id, metadata: .init(host: host, destinationIP: "203.0.113.7", destinationPort: "443", network: "tcp", type: "tun/tun"),
+                             upload: up[id]!, download: down[id]!, start: "2026-12-16T10:20:00+08:00", chains: chains, rule: "final")
+            }
+            totalDown += Int64(3_600_000 * wave); totalUp += Int64(260_000 * wave)
+            m.record(TrafficSnapshot(downloadTotal: totalDown, uploadTotal: totalUp, connections: conns), at: start.addingTimeInterval(Double(i)))
+        }
+        return m
+    }
+
     @MainActor static func store() -> Store {
         let store = Store(demo: true)
         store.loadDemoRules(rules())
+        store.loadDemoTraffic(traffic())
         let now = ISO8601DateFormatter().date(from: "2026-12-16T10:30:00+08:00")!
         let status = try! StatusParser.parse("""
         running (tun)

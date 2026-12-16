@@ -1,0 +1,34 @@
+#!/bin/sh
+# MacSDN.pkg postinstall (runs as root). Locks down the helper and allows the console user to run exactly
+# `/Library/PrivilegedHelperTools/mac-sdn/netsw plane <path>` as root without a password. The helper itself
+# refuses configs that are not the user's private generated/live.json or that contain file paths, log output,
+# rule sets or non-loopback listeners, and only runs the root-owned sing-box copy next to it.
+set -eu
+H=/Library/PrivilegedHelperTools/mac-sdn
+# The app component's payload root is /Applications; if Installer applied its root:wheel 0755 to the existing
+# folder, put back the macOS default (root:admin 0775) so admins can still install apps by dragging.
+if [ "$(/usr/bin/stat -f '%Su:%Sg %Lp' /Applications)" = "root:wheel 755" ]; then
+  /usr/sbin/chown root:admin /Applications && /bin/chmod 775 /Applications
+fi
+chown -R root:wheel "$H"
+chmod 755 "$H" "$H/netsw" "$H/sing-box" "$H/uninstall.sh"
+
+user=$(/usr/bin/stat -f %Su /dev/console)
+case "$user" in
+  ""|root|loginwindow) echo "MacSDN: no logged-in user to authorize" >&2; exit 1 ;;
+esac
+if ! printf '%s' "$user" | /usr/bin/grep -Eq '^[A-Za-z0-9._-]+$'; then
+  echo "MacSDN: unsupported user name $user" >&2; exit 1
+fi
+/usr/bin/grep -Eq '^[#@]includedir /private/etc/sudoers.d' /etc/sudoers || {
+  echo "MacSDN: /etc/sudoers does not include sudoers.d" >&2; exit 1; }
+
+tmp=$(/usr/bin/mktemp /tmp/mac-sdn-sudoers.XXXXXX)
+cat > "$tmp" <<RULE
+# Installed by MacSDN.pkg. Remove with: sudo $H/uninstall.sh
+$user ALL=(root) NOPASSWD: $H/netsw plane *
+RULE
+/usr/sbin/visudo -cf "$tmp" >/dev/null
+/usr/bin/install -m 0440 -o root -g wheel "$tmp" /etc/sudoers.d/mac-sdn
+rm -f "$tmp"
+exit 0
