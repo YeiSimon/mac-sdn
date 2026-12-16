@@ -52,7 +52,12 @@ struct RulesSheet: View {
     private var sections: some View {
         VStack(alignment: .leading, spacing: 22) {
             banners
-            if let e = Binding($editing) { EditorPanel(editing: e, cancel: { editing = nil }, save: save) }
+            if let current = editing {
+                // Not Binding($editing): that force-unwraps, and SwiftUI may read it once more after editing is
+                // cleared (Save / Cancel), which crashed the app.
+                EditorPanel(editing: Binding(get: { editing ?? current }, set: { editing = $0 }),
+                            cancel: { editing = nil }, save: save)
+            }
             destinations
             intranet
         }
