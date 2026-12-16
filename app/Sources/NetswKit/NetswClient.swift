@@ -64,16 +64,6 @@ public struct NetswClient: Sendable {
         _ = try await text(["unpin", dest], timeout: 10)
     }
 
-    public func add(_ dest: String, host: String, port: Int, outlets: [String]) async throws -> String {
-        try Self.validateID(dest)
-        guard Self.validHost(host) else { throw NetswError.invalidArgument("host must be a hostname, *.wildcard or IP") }
-        guard (1...65535).contains(port) else { throw NetswError.invalidArgument("port must be 1–65535") }
-        for o in outlets { try Self.validateID(o) }
-        guard outlets.contains("direct") else { throw NetswError.invalidArgument("outlets must include direct") }
-        return try await text(["add", dest, host, "--port", String(port), "--outlets", outlets.joined(separator: ",")],
-                              timeout: 10)
-    }
-
     public func remove(_ dest: String) async throws -> String {
         try Self.validateID(dest)
         return try await text(["remove", dest], timeout: 10)

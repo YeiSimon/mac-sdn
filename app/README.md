@@ -3,13 +3,13 @@
 A small native SwiftUI app to operate and monitor mac-sdn. It is a front end for the `netsw` CLI: every action
 runs a `netsw` subcommand, and every number on screen comes from netsw's own state files. Two netsw engines are available (see
 [netsw engines](#netsw-engines)): a Rust port bundled in the app (default) and the Python `./netsw` in your checkout.
-The app never edits rules, pins or state files directly. It does not store passwords or change network settings itself.
+The app never writes rules, pins or state files itself: rule edits go through netsw subcommands that validate and write them. It does not store passwords or change network settings itself.
 
 | Main window (dark) | Menu bar |
 | --- | --- |
 | ![Main window](docs/screenshots/main-dark.png) | ![Menu bar](docs/screenshots/menubar-dark.png) |
 
-Light mode: [main](docs/screenshots/main-light.png), [menu bar](docs/screenshots/menubar-light.png).
+Light mode: [main](docs/screenshots/main-light.png), [menu bar](docs/screenshots/menubar-light.png), [rules](docs/screenshots/rules-light.png).
 The screenshots are rendered by the app itself (`MacSDN --snapshot docs/screenshots`) from demo data that matches the
 format of real `netsw` output, so they are reproducible and need no screen-recording permission.
 
@@ -62,7 +62,7 @@ Parity-tested against the Python version (`cd netsw-rs && cargo test`, goldens f
 - `--dry-run` simulation output
 - the generated sing-box config, byte for byte, for 22 profiles
 - parsing of `dns-sd` and `networksetup` output
-- `add` and `remove` YAML edits
+- `add` and `remove` YAML edits, plus unit tests for `rules`, `edit` and `intranet`
 - an end-to-end run of the real Rust controller loop. It runs against a fake Clash API and fake probe listeners on
   shifted loopback ports, and covers `run`, health checks, `status`, `pin` (switch), `unpin` (return to direct), the
   "already running" lock, `off`, `log` and clean shutdown.
@@ -127,14 +127,43 @@ red = no healthy outlet or DNS unavailable, gray = pending or not running.
 | Pin / Unpin (row) | `./netsw pin DEST OUTLET` / `./netsw unpin DEST` |
 | Check (row, local mode only) | `./netsw check DEST`, output shown in a sheet |
 | Remove (row) | `./netsw remove DEST`, after a confirmation |
-| More → Add destination | `./netsw add DEST HOST --port P --outlets a,b` |
 | More → Preflight | `./netsw up --check` (no TUN, no privileges) |
 | More → Test links (only when off) | `./netsw test-links` |
 | More → Dry run | `./netsw --dry-run --fail DEST:OUTLET ...` |
-| Rules / More → Open rules file | Opens `rules.local.yaml` (else `rules.dual.yaml`, `rules.yaml`) in your editor |
+| **Rules** (header) / More → Add destination | The rules editor, below |
+| More → Open rules file | Opens `rules.local.yaml` (else `rules.dual.yaml`, `rules.yaml`) in your editor |
 
-IDs, hosts and ports are validated before anything runs. `add` and `remove` change `rules.local.yaml` through
-netsw; restart (Off, then Up) to apply them.
+IDs, hosts and ports are validated before anything runs.
+
+### Rules editor
+
+![Rules editor](docs/screenshots/rules-dark.png)
+
+**Rules** lists every destination from the rules file and lets you add, edit, rename and delete them, and set the
+intranet suffixes. It works while netsw is off, too. Each action is one netsw subcommand:
+
+| Action | What runs |
+| --- | --- |
+| Open the editor | `netsw rules` (JSON: raw hosts, ports, outlets, wildcard probes, intranet list) |
+| Add | `netsw edit DEST --new --host=H --port=P --outlets=direct,iphone [--probe=P]` |
+| Edit / rename | `netsw edit DEST [--rename=NEW] --host=… --port=… --outlets=… --probe=…` (one write; position kept) |
+| Delete | `netsw remove DEST`, after a confirmation |
+| Intranet suffixes | `netsw intranet a.example b.example` (replaces the list; first use creates `rules.local.yaml` from `rules.dual.yaml`, like the first `up`) |
+
+`rules`, `edit` and `intranet` exist only in the Rust netsw. The editor always runs the bundled Rust binary with
+`NETSW_ROOT=<checkout>`, even when Python is the engine; both read the same `rules.local.yaml`.
+
+netsw re-parses the whole file before writing and replaces it atomically. A running controller (Up or Local)
+reloads it within seconds, so no restart is needed. If the controller cannot apply a change, it logs
+`reload skipped`, and the editor shows that. Edits must also keep the file valid for Wi-Fi + iPhone mode, so the
+editor offers only that mode's choices:
+
+- hostnames or one wildcard label (`www.*.example.com`), no IP addresses or `cidr`
+- outlets `direct` and optionally `iphone`
+- `trace` (the built-in link check) is locked
+
+Anything else is rejected with the reason, and nothing is written. Other profiles (warp, ap01, IP ranges) can
+still be edited by hand with **Open file**.
 
 ### Why `up` opens Terminal
 

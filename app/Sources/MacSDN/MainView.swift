@@ -15,7 +15,8 @@ extension EnvironmentValues {
 struct MainView: View {
     @Environment(Store.self) private var store
     @Environment(\.isSnapshot) private var isSnapshot
-    @State private var showAdd = false
+    @State private var showRules = false
+    @State private var rulesStartAdding = false
     @State private var showDryRun = false
     @State private var confirmOff = false
 
@@ -29,7 +30,7 @@ struct MainView: View {
         }
         .background(Theme.background)
         .overlay(alignment: .bottom) { NoticeView() }
-        .sheet(isPresented: $showAdd) { AddDestinationSheet() }
+        .sheet(isPresented: $showRules) { RulesSheet(startAdding: rulesStartAdding) }
         .sheet(isPresented: $showDryRun) { DryRunSheet() }
         .sheet(item: Binding(get: { store.output }, set: { store.output = $0 })) { OutputSheet(output: $0) }
         .confirmationDialog("Stop mac-sdn?", isPresented: $confirmOff) {
@@ -41,7 +42,8 @@ struct MainView: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 24) {
-            Header(showAdd: $showAdd, showDryRun: $showDryRun, confirmOff: $confirmOff)
+            Header(openRules: { adding in rulesStartAdding = adding; showRules = true },
+                   showDryRun: $showDryRun, confirmOff: $confirmOff)
             if let err = store.statusError { ErrorBanner(title: "netsw status failed", text: err) }
             if store.mode == .shutdownUnverified {
                 ErrorBanner(title: "Shutdown unverified: do not restart blindly",
@@ -63,7 +65,7 @@ struct MainView: View {
 private struct Header: View {
     @Environment(Store.self) private var store
     @Environment(\.openSettings) private var openSettings
-    @Binding var showAdd: Bool
+    let openRules: (Bool) -> Void
     @Binding var showDryRun: Bool
     @Binding var confirmOff: Bool
     @State private var showMore = false
@@ -84,12 +86,12 @@ private struct Header: View {
             Spacer()
             Button { Task { await store.refreshNow() } } label: { Label("Refresh", systemImage: "arrow.clockwise") }
                 .buttonStyle(.vercel(.ghost)).labelStyle(.iconOnly).help("Refresh now")
-            Button { store.openRules() } label: { Text("Rules") }.buttonStyle(.vercel)
-                .help("Open rules.local.yaml (or rules.dual.yaml) in your editor")
+            Button { openRules(false) } label: { Text("Rules") }.buttonStyle(.vercel)
+                .help("View and edit destinations and intranet suffixes")
             Button { showMore.toggle() } label: { HStack(spacing: 4) { Text("More"); Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold)) } }
                 .buttonStyle(.vercel)
                 .popover(isPresented: $showMore, arrowEdge: .bottom) {
-                    MoreMenu(showAdd: $showAdd, showDryRun: $showDryRun, dismiss: { showMore = false }, openSettings: { openSettings() })
+                    MoreMenu(openRules: openRules, showDryRun: $showDryRun, dismiss: { showMore = false }, openSettings: { openSettings() })
                 }
             Button { store.startLocal() } label: { Text("Local") }
                 .buttonStyle(.vercel)
@@ -109,7 +111,7 @@ private struct Header: View {
 
 private struct MoreMenu: View {
     @Environment(Store.self) private var store
-    @Binding var showAdd: Bool
+    let openRules: (Bool) -> Void
     @Binding var showDryRun: Bool
     let dismiss: () -> Void
     let openSettings: () -> Void
@@ -121,7 +123,7 @@ private struct MoreMenu: View {
             item("Test links", "point.3.connected.trianglepath.dotted", enabled: mode == .off) { Task { await store.testLinks() } }
             item("Dry run…", "wand.and.stars") { showDryRun = true }
             Divider().padding(.vertical, 4)
-            item("Add destination…", "plus") { showAdd = true }
+            item("Add destination…", "plus") { openRules(true) }
             item("Open rules file", "doc.text") { store.openRules() }
             item("Reveal checkout in Finder", "folder") { store.revealCheckout() }
             Divider().padding(.vertical, 4)
@@ -143,7 +145,7 @@ private struct MoreMenu: View {
     }
 }
 
-private struct ErrorBanner: View {
+struct ErrorBanner: View {
     let title: String
     let text: String
     var body: some View {

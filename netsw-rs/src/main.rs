@@ -6,6 +6,7 @@ mod health;
 mod net;
 mod policy;
 mod pyjson;
+mod rules;
 mod startup;
 #[cfg(test)]
 mod golden_tests;
@@ -70,6 +71,27 @@ enum Action {
     },
     /// remove a destination from rules.local.yaml
     Remove { dest: String },
+    /// print the rules as JSON (Rust netsw only)
+    Rules,
+    /// create (--new) or update one destination in rules.local.yaml (Rust netsw only)
+    Edit {
+        dest: String,
+        #[arg(long = "new")]
+        create: bool,
+        #[arg(long)]
+        host: Option<String>,
+        #[arg(long)]
+        port: Option<i64>,
+        #[arg(long)]
+        outlets: Option<String>,
+        /// probe host for a wildcard; empty removes it
+        #[arg(long)]
+        probe: Option<String>,
+        #[arg(long)]
+        rename: Option<String>,
+    },
+    /// replace the intranet suffixes (comma or space separated; none clears them) (Rust netsw only)
+    Intranet { suffixes: Vec<String> },
     Generate {
         /// use the WARP app's SOCKS5 listener on 127.0.0.1
         #[arg(long = "warp-proxy-port", value_name = "PORT")]
@@ -89,7 +111,7 @@ enum Action {
 
 fn usage_error(msg: &str) -> ExitCode {
     eprintln!("usage: netsw [-h] [--dry-run] [--fail DEST:OUTLET]");
-    eprintln!("             {{up,local,check,test-links,status,log,off,pin,unpin,add,remove,generate,run}} ...");
+    eprintln!("             {{up,local,check,test-links,status,log,off,pin,unpin,add,remove,rules,edit,intranet,generate,run}} ...");
     eprintln!("netsw: error: {msg}");
     ExitCode::from(2)
 }
@@ -153,6 +175,23 @@ fn dispatch(action: Action) -> Result<()> {
         Action::Remove { dest } => {
             policy::remove_destination(&root().join("rules.local.yaml"), &dest)?;
             println!("removed {dest}");
+            Ok(())
+        }
+        Action::Rules => {
+            println!("{}", pyjson::dumps(&rules::rules_json(root())?));
+            Ok(())
+        }
+        Action::Edit { dest, create, host, port, outlets, probe, rename } => {
+            let port = port.map(|p| u16::try_from(p).ok().filter(|p| *p > 0).ok_or_else(|| Error::exit("Port must be 1-65535.")))
+                .transpose()?;
+            let outlets = outlets.map(|o| o.split(',').map(str::trim).filter(|o| !o.is_empty()).map(String::from).collect());
+            rules::edit(root(), &rules::Edit { dest: dest.clone(), create, host, port, outlets, probe, rename: rename.clone() })?;
+            println!("{} {}", if create { "added" } else { "updated" }, rename.unwrap_or(dest));
+            Ok(())
+        }
+        Action::Intranet { suffixes } => {
+            rules::set_intranet(root(), &suffixes)?;
+            println!("intranet suffixes saved");
             Ok(())
         }
         Action::Generate { warp_proxy_port, iphone_proxy } => {

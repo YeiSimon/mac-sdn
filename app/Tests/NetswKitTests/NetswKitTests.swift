@@ -178,12 +178,12 @@ final class CallLog: @unchecked Sendable {
 
     @Test func buildsArguments() async throws {
         let runner = FixtureRunner(outputs: [
-            "add reports reports.example.com --port 8443 --outlets direct,iphone": .init(exitCode: 0, stdout: "added reports (reports.example.com:8443)\n", stderr: ""),
+            "edit reports --new --host=reports.example.com --port=8443 --outlets=direct,iphone --probe=": .init(exitCode: 0, stdout: "added reports\n", stderr: ""),
             "--dry-run --fail github:direct": .init(exitCode: 0, stdout: try fixture("dryrun.txt"), stderr: ""),
             "unpin github": .init(exitCode: 0, stdout: "", stderr: ""),
         ])
         let client = NetswClient(runner: runner)
-        #expect(try await client.add("reports", host: "reports.example.com", port: 8443, outlets: ["direct", "iphone"]) == "added reports (reports.example.com:8443)")
+        #expect(try await client.save(DestinationDraft(id: "reports", host: "Reports.example.com ", port: 8443), replacing: nil) == "added reports")
         #expect(try await client.dryRun(failing: ["github:direct"]).hasPrefix("github: would switch direct -> iphone"))
         try await client.unpin("github")
         #expect(runner.calls.all.count == 3)
@@ -193,9 +193,12 @@ final class CallLog: @unchecked Sendable {
         let runner = FixtureRunner(outputs: [:])
         let client = NetswClient(runner: runner)
         await #expect(throws: NetswError.self) { try await client.pin("--help", to: "direct") }
-        await #expect(throws: NetswError.self) { try await client.add("Bad", host: "x.com", port: 443, outlets: ["direct"]) }
-        await #expect(throws: NetswError.self) { try await client.add("ok", host: "x.com", port: 443, outlets: ["iphone"]) }
-        await #expect(throws: NetswError.self) { try await client.add("ok", host: "-x", port: 443, outlets: ["direct"]) }
+        await #expect(throws: NetswError.self) { try await client.save(DestinationDraft(id: "Bad", host: "x.com"), replacing: nil) }
+        await #expect(throws: NetswError.self) { try await client.save(DestinationDraft(id: "ok", host: "-x.com"), replacing: nil) }
+        await #expect(throws: NetswError.self) { try await client.save(DestinationDraft(id: "ok", host: "9.9.9.9"), replacing: nil) }
+        await #expect(throws: NetswError.self) { try await client.save(DestinationDraft(id: "iphone", host: "x.com"), replacing: nil) }
+        await #expect(throws: NetswError.self) { try await client.save(DestinationDraft(id: "ok", host: "api.*.x.com"), replacing: nil) }
+        await #expect(throws: NetswError.self) { try await client.setIntranet(["--help"]) }
         #expect(runner.calls.all.isEmpty)
     }
 

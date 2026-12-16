@@ -1,53 +1,6 @@
 import NetswKit
 import SwiftUI
 
-struct AddDestinationSheet: View {
-    @Environment(Store.self) private var store
-    @Environment(\.dismiss) private var dismiss
-    @State private var id = ""
-    @State private var host = ""
-    @State private var port = "443"
-    @State private var outlets = "direct,iphone"
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            SectionHeader(title: "Add destination",
-                          subtitle: "Runs `netsw add` and writes rules.local.yaml in the checkout. Restart netsw to apply.")
-            field("ID", "reports", text: $id, hint: "Lowercase letter first, then a–z, 0–9, - or _")
-            field("Host", "reports.example.com", text: $host, hint: "Exact hostname, *.wildcard (needs a probe in the rules file) or IP")
-            HStack(spacing: 16) {
-                field("Port", "443", text: $port, hint: "TCP")
-                field("Outlets", "direct,iphone", text: $outlets, hint: "In order of preference; must include direct")
-            }
-            Text("Only add resources your company has approved for failover.").font(.system(size: 12)).foregroundStyle(Theme.secondary)
-            HStack {
-                Spacer()
-                Button("Cancel") { dismiss() }.buttonStyle(.vercel).keyboardShortcut(.cancelAction)
-                Button("Add") {
-                    let list = outlets.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-                    let p = Int(port) ?? 0
-                    dismiss()
-                    Task { await store.add(id, host: host, port: p, outlets: list) }
-                }
-                .buttonStyle(.vercelPrimary).keyboardShortcut(.defaultAction)
-                .disabled(id.isEmpty || host.isEmpty || Int(port) == nil)
-            }
-        }
-        .padding(28).frame(width: 520).background(Theme.background)
-    }
-
-    private func field(_ label: String, _ placeholder: String, text: Binding<String>, hint: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Eyebrow(text: label)
-            TextField(placeholder, text: text).textFieldStyle(.plain).font(Theme.mono)
-                .padding(.horizontal, 10).frame(height: 32)
-                .background(Theme.surface)
-                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.borderStrong, lineWidth: 1))
-            Text(hint).font(.system(size: 11)).foregroundStyle(Theme.tertiary)
-        }
-    }
-}
-
 struct DryRunSheet: View {
     @Environment(Store.self) private var store
     @Environment(\.dismiss) private var dismiss

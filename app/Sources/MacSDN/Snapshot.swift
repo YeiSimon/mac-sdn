@@ -19,6 +19,13 @@ enum Snapshot {
                 .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Theme.border, lineWidth: 1))
                 .clipShape(RoundedRectangle(cornerRadius: 10)),
                   to: dir.appendingPathComponent("menubar-\(name).png"), scheme: scheme)
+            let doc = Demo.rules()
+            let wildcard = doc.destinations.first { $0.isWildcard }!
+            write(RulesSheet(startAdding: false,
+                             editing: .init(draft: DestinationDraft(wildcard), original: wildcard),
+                             intranetText: doc.intranet.joined(separator: ", "), loaded: true)
+                .environment(store).environment(\.isSnapshot, true).environment(\.colorScheme, scheme),
+                  to: dir.appendingPathComponent("rules-\(name).png"), scheme: scheme)
         }
         print("wrote screenshots to \(dir.path)")
     }
@@ -43,8 +50,22 @@ enum Snapshot {
 
 /// Demo data shaped like real `netsw status` / `netsw log` output (see Tests/NetswKitTests/Fixtures).
 enum Demo {
+    static func rules() -> RulesDocument {
+        func d(_ id: String, _ host: String, _ port: Int = 443, probe: String? = nil) -> RulesDocument.Destination {
+            .init(id: id, host: host, port: port, outlets: ["direct", "iphone"], probeSet: probe != nil, probe: probe)
+        }
+        return RulesDocument(file: "rules.local.yaml", editable: true, intranetReviewed: true,
+                             intranet: ["corp.example.com", "intranet.example"],
+                             destinations: [d("github", "github.com"), d("tokens", "token.example.net"),
+                                            d("games", "api.example.org"), d("trace", "www.cloudflare.com"),
+                                            d("example", "example.com"),
+                                            d("example-www", "www.*.example.com", probe: "www.demo.example.com")],
+                             error: nil, dualProblem: nil)
+    }
+
     @MainActor static func store() -> Store {
         let store = Store(demo: true)
+        store.loadDemoRules(rules())
         let now = ISO8601DateFormatter().date(from: "2026-12-16T10:30:00+08:00")!
         let status = try! StatusParser.parse("""
         running (tun)

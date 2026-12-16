@@ -30,6 +30,13 @@ struct Backend: Equatable {
 
     var environment: [String: String] { engine == .rust ? ["NETSW_ROOT": root.path] : [:] }
     var runner: ShellRunner { ShellRunner(checkout: root, executable: executable, environment: environment) }
+    /// Rules editing always uses the bundled Rust netsw (`rules`, `edit`, `intranet` exist only there). It writes
+    /// the same rules.local.yaml the Python netsw reads, so it works with either engine.
+    var rulesClient: NetswClient? {
+        Self.bundledBinary.map {
+            NetswClient(runner: ShellRunner(checkout: root, executable: $0.path, environment: ["NETSW_ROOT": root.path]))
+        }
+    }
     var available: Bool { engine == .rust || FileManager.default.isExecutableFile(atPath: root.appendingPathComponent("netsw").path) }
     var executableForShell: String { engine == .rust ? shellQuote(executable) : "./netsw" }
 

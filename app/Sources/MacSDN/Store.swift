@@ -205,15 +205,73 @@ final class Store {
         }
     }
 
-    func add(_ dest: String, host: String, port: Int, outlets: [String]) async {
-        await perform("add") { try await self.client.add(dest, host: host, port: port, outlets: outlets) }
-        if notice?.isError == false {
-            notice = Notice(text: "\(notice?.text ?? "added"). Restart netsw (Off, then Up) to apply.", isError: false)
+    func remove(_ dest: String) async {
+        rulesWrittenAt = Date()
+        await perform("remove \(dest)") { try await self.client.remove(dest) }
+        await loadRules()
+    }
+
+    // MARK: Rules (create / read / update / delete through netsw; the app never writes YAML itself)
+
+    private(set) var rules: RulesDocument?
+    private(set) var rulesError: String?
+    private(set) var rulesWrittenAt: Date?
+
+    func loadRules() async {
+        if demo { return }
+        guard let rc = backend.rulesClient else {
+            rulesError = "Rules editing needs the bundled Rust netsw. Build the app with scripts/build.sh."
+            return
+        }
+        do {
+            rules = try await rc.rules()
+            rulesError = nil
+        } catch {
+            rulesError = "\(error)"
         }
     }
 
-    func remove(_ dest: String) async {
-        await perform("remove \(dest)") { try await self.client.remove(dest) }
+    /// Saves a new or changed destination. Returns an error message, or nil on success.
+    func saveDestination(_ draft: DestinationDraft, replacing original: RulesDocument.Destination?) async -> String? {
+        await writeRules { rc in
+            let out = try await rc.save(draft, replacing: original)
+            self.notice = Notice(text: out.isEmpty ? "Saved \(draft.id)" : out, isError: false)
+        }
+    }
+
+    func deleteDestination(_ id: String) async -> String? {
+        await writeRules { _ in
+            _ = try await self.client.remove(id)
+            self.notice = Notice(text: "Removed \(id)", isError: false)
+        }
+    }
+
+    func saveIntranet(_ text: String) async -> String? {
+        let list = text.replacingOccurrences(of: "，", with: ",").split(whereSeparator: { $0 == "," || $0.isWhitespace })
+            .map { $0.lowercased() }
+        return await writeRules { rc in
+            try await rc.setIntranet(list)
+            self.notice = Notice(text: "Saved intranet suffixes", isError: false)
+        }
+    }
+
+    private func writeRules(_ body: @escaping (NetswClient) async throws -> Void) async -> String? {
+        guard let rc = backend.rulesClient else { return "Rules editing needs the bundled Rust netsw." }
+        guard !inFlight.contains("rules") else { return "Another rules change is still running." }
+        inFlight.insert("rules")
+        defer { inFlight.remove("rules") }
+        rulesWrittenAt = Date()
+        var failure: String?
+        do { try await body(rc) } catch { failure = "\(error)" }
+        await loadRules()
+        await refreshNow()
+        return failure
+    }
+
+    /// A running controller reloads rules.local.yaml within seconds; it logs "reload skipped" if it could not.
+    var reloadSkippedSinceRulesWrite: LogEvent? {
+        guard let since = rulesWrittenAt?.addingTimeInterval(-2) else { return nil }
+        return events.last { $0.timestamp >= since && $0.message.hasPrefix("reload skipped") }
     }
 
     func check(_ dest: String) async {
@@ -360,6 +418,8 @@ final class Store {
     }
 
     // MARK: Demo
+
+    func loadDemoRules(_ doc: RulesDocument) { rules = doc }
 
     func loadDemo(status: Status, events: [LogEvent], history: HealthHistory, now: Date) {
         self.status = status
